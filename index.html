@@ -203,6 +203,11 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.1;stro
 .viewport{position:relative;overflow:hidden;border-radius:16px;background:#2E1A1F;width:320px;height:240px}
 .viewport video,.viewport .freeze{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .viewport.mirror video{transform:scaleX(-1)}
+/* Ace of hearts: the camera itself is heart-shaped so guests can pose inside it */
+.viewport.heart{background:transparent}
+.viewport.heart video,.viewport.heart .freeze{-webkit-mask:var(--heartMask) center/100% 100% no-repeat;mask:var(--heartMask) center/100% 100% no-repeat}
+.viewport .hline{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:none;overflow:visible}
+.viewport.heart .hline{display:block}
 .viewport video,.viewport .freeze{filter:var(--live,none)}
 .viewport.bw video{filter:grayscale(1) contrast(1.06)}
 .viewport .freeze{opacity:0;transition:opacity .25s}.viewport.bw .freeze{filter:grayscale(1)}.tight .eyelevel{display:none}.viewport .freeze.on{opacity:1}
@@ -294,9 +299,9 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.1;stro
 @media (max-width:1100px) and (min-aspect-ratio:1/1){.eyelevel{display:none}.side{width:320px}}
 /* options panel can tuck away */
 .side{position:relative;transition:width .45s cubic-bezier(.4,0,.2,1)}
-.side-tog{position:absolute;top:0;right:4px;z-index:2;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 13px;border-radius:999px;background:#fff;font:500 13px/1 var(--ui);color:var(--ink);flex:none}
-.side .pickhead h3{margin-right:132px}
-.side-tog svg.ch{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s}
+.side-tog{position:absolute;top:0;right:4px;z-index:2;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border-radius:50%;background:#fff;color:var(--ink);flex:none}
+.side .pickhead h3{margin-right:50px}
+.side-tog svg.ch{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s}
 #booth.sidecol .side{width:190px}
 #booth.sidecol .side-scroll{display:none}
 #booth.sidecol .side-tog{position:relative;top:auto;right:auto;align-self:center;margin:0 0 6px}
@@ -328,6 +333,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.1;stro
 @media (max-aspect-ratio:1/1){
   .side-tog{right:10px;top:8px}
   .side .pickhead h3{margin-right:0}
+  .side .pickhead{padding-right:52px}
   #booth.sidecol .side{width:auto}
   #booth.sidecol .side-tog{margin:0}
   #booth.sidecol .side-bottom{flex-direction:row;gap:16px;margin:0}
@@ -353,6 +359,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.1;stro
           <div class="vpi pencil" data-pcol="#1E1416" data-ppad="4" data-prad="18"><div class="viewport" id="viewport">
             <video id="video" playsinline muted autoplay></video>
             <canvas class="freeze" id="freeze"></canvas>
+            <svg class="hline" id="hline" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path id="hlineP" fill="none" stroke="#8E2A36" stroke-width="5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/><path id="hlineQ" fill="none" stroke="#F3D6D9" stroke-width="1.6" stroke-dasharray="2 5" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>
             <div class="prompt" id="prompt"></div>
             <div class="count" id="count"></div>
             <div class="shotlbl" id="shotLbl"></div>
@@ -364,7 +371,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.1;stro
       <button class="peek" data-act="peek" id="peek" aria-label="Preview of your print. Tap to enlarge"><span class="tp" aria-hidden="true"></span><canvas id="peekCv" width="320" height="400"></canvas><em>your print</em></button>
     </div>
     <aside class="side">
-      <button class="side-tog pencil" data-act="sidetog" id="sideTog" data-pcol="#1E1416" data-ppad="1" data-prad="pill" aria-expanded="true"><span>hide options</span><svg class="ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+      <button class="side-tog pencil" data-act="sidetog" id="sideTog" data-pcol="#1E1416" data-ppad="1" data-prad="pill" aria-expanded="true" aria-label="Hide options" title="Hide options"><svg class="ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
       <div class="side-scroll">
         <div class="pickhead"><h3 class="hand">1. choose your strip</h3><div class="stabs" id="stripTabs"><button data-stab="fav" class="on">Favourites</button><button data-stab="lay">Layouts</button></div></div>
         <div class="favs" id="favs"></div>
@@ -608,7 +615,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.1;stro
 .sh-r .btn{width:100%}
 .sh-row{display:flex;gap:10px}.sh-row .btn{flex:1;padding:0 14px}
 .sh-note{font-size:14px;line-height:1.45;background:var(--blue-soft);border-radius:14px;padding:12px 14px;color:#4A1D1F}
-.sh-gal{display:flex;align-items:center;gap:12px;font-weight:600;font-size:15px;color:var(--ink-2)}
+.sh-gal{display:flex;align-items:center;gap:8px;margin:0;font-weight:500;font-size:14px;color:var(--ink-2)}.sh-gal svg.i{width:17px;height:17px;color:var(--blue);flex:none}
 @media (max-aspect-ratio:1/1){.sh-main{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}.sh-l{display:none}.sh-r{max-height:none;overflow:visible}}
 @media (max-width:1100px) and (min-aspect-ratio:1/1){.sh-main{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.sh-l{display:none}}
 </style>
@@ -636,7 +643,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.1;stro
         <button class="btn light sk" id="prBtn" data-act="print" disabled><svg class="i"><use href="#i-print"/></svg>Print</button>
       </div>
       <div class="sh-note" id="shNote"></div>
-      <label class="sh-gal" id="galOpt"><span class="sw-t"><input type="checkbox" id="galTog" checked><span></span></span>Add to Hiba's party gallery on this device</label>
+      <p class="sh-gal" id="galOpt"><svg class="i"><use href="#i-heart"/></svg>Saved to Hiba's party gallery</p>
       <button class="btn big" data-act="finish">Done, next guest<svg class="i"><use href="#i-next"/></svg></button>
     </div>
   </div>
@@ -650,6 +657,8 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.1;stro
 #again p{margin:12px 0 30px;font:400 clamp(32px,4vw,48px)/1.05 var(--hand);color:var(--purple)}
 #again .row{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
 #again .auto{margin-top:26px;font:600 13px/1 var(--type);letter-spacing:.14em;color:var(--mute)}
+#again>div{position:relative;z-index:46} /* words and buttons sit above the falling confetti */
+#again .auto{font-variant-numeric:tabular-nums}
 </style>
 <section id="again" class="screen" aria-label="Another round">
   <div style="padding:20px">
@@ -722,7 +731,6 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.1;stro
   <div class="row">
     <button class="btn rust" data-act="vShare" id="vShare"><svg class="i"><use href="#i-share"/></svg>Share</button>
     <button class="btn light" data-act="vDownload"><svg class="i"><use href="#i-down"/></svg>Download</button>
-    <button class="btn light" data-act="vDelete" id="vDelete" hidden><svg class="i"><use href="#i-trash"/></svg>Delete</button>
     <button class="btn light" data-act="vClose"><svg class="i"><use href="#i-x"/></svg>Close</button>
   </div>
 </div>
@@ -736,7 +744,6 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.1;stro
   <p>For whoever's running the booth. Remembered on this device only.</p>
   <label class="tog">Sound effects <span class="sw-t"><input type="checkbox" id="hSound"><span></span></span></label>
   <label class="tog">Mirror the front camera (selfie style) <span class="sw-t"><input type="checkbox" id="hMirror"><span></span></span></label>
-  <label class="tog">Save finished strips to the party gallery <span class="sw-t"><input type="checkbox" id="hGallery"><span></span></span></label>
   <label class="tog">Show the gallery to guests <span class="sw-t"><input type="checkbox" id="hShowGal"><span></span></span></label>
   <label class="fl">Countdown before each photo</label>
   <div class="seg" id="hCount"><button data-v="3">3 seconds</button><button data-v="5">5 seconds</button><button data-v="7">7 seconds</button></div>
@@ -746,7 +753,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.1;stro
   <input type="date" id="hDate">
   <div class="row" style="justify-content:space-between">
     <button class="btn light sk" data-act="fullscreen"><svg class="i"><use href="#i-full"/></svg>Full screen</button>
-    <button class="btn light sk" data-act="clearGallery"><svg class="i"><use href="#i-trash"/></svg>Clear gallery</button>
+
     <button class="btn rust" data-act="closeHost"><svg class="i"><use href="#i-check"/></svg>Done</button>
   </div>
 </div></div>
@@ -770,6 +777,7 @@ const store = {
   set(k, v) { try { localStorage.setItem('hiba26:' + k, JSON.stringify(v)); } catch (e) { } }
 };
 const settings = Object.assign({ sound: true, countdown: 3, gallery: true, showGallery: true, mirror: true, format: 'jpeg', date: '2026-12-12', deviceId: '' }, store.get('settings', {}));
+settings.gallery = true; // every finished strip always goes into the party gallery
 const saveSettings = () => store.set('settings', settings);
 
 function partyDate() {
@@ -1373,7 +1381,7 @@ const S = {
 if (!LAY[S.layout]) S.layout = 'classic4';
 let photoSeq = 0, stickerSeq = 0;
 function resetDesign() {
-  Object.assign(S, { photos: [], filter: S.tone || 'none', frame: 'party', bg: 'paper', caption: '', capStyle: 'serif', brand: true, showDate: true, camStamp: false, stickers: [], strokes: [], sel: null, retake: null, compact: false, backdrop: 'torn', preset: 'hibas', format: 'post', tape: false, pin: false });
+  Object.assign(S, { photos: [], filter: S.tone || 'none', frame: 'party', bg: 'paper', caption: '', capStyle: 'serif', brand: true, showDate: true, camStamp: false, stickers: [], strokes: [], sel: null, retake: null, compact: false, backdrop: 'torn', preset: 'hibas', format: 'post', tape: false, pin: false, galId: null, galSig: '', galSaving: false });
   procCache.clear();
 }
 
@@ -2018,7 +2026,12 @@ function fitViewport() {
   wrap.classList.toggle('tight', (W - w - pad) / 2 < 150);
 }
 new ResizeObserver(fitViewport).observe($('#vpWrap'));
-function setAspectFor(i) { vpAspect = slotAspect(i); fitViewport(); }
+function setAspectFor(i) { vpAspect = slotAspect(i); $('#viewport').classList.toggle('heart', S.layout === 'ace'); fitViewport(); }
+(() => { // heart mask + outline for the Ace of hearts camera, same shape as the printed card
+  const d = 'M' + heartPts({ x: 0, y: 0, w: 100, h: 100 }, 120).map(q => q[0].toFixed(2) + ' ' + q[1].toFixed(2)).join('L') + 'Z';
+  document.documentElement.style.setProperty('--heartMask', `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'><path d='${d}'/></svg>`)}")`);
+  $('#hlineP').setAttribute('d', d); $('#hlineQ').setAttribute('d', d);
+})();
 const firstEmpty = n => { for (let i = 0; i < n; i++) if (!S.photos[i]) return i; return -1; };
 function renderLayouts() {
   const el = $('#layouts'), sig = JSON.stringify(DKEYS.filter(k => k !== 'layout' && k !== 'preset').map(k => S[k]));
@@ -2425,9 +2438,22 @@ function welcomeCollage() { // three finished prints, rendered from the favourit
 let prep = {}, prepTok = 0, shareSize = 'post';
 const canShareFile = f => !!(f && navigator.share && navigator.canShare && (() => { try { return navigator.canShare({ files: [f] }); } catch (e) { return false; } })());
 const stamp = () => { const d = new Date(); return `${pad2(d.getHours())}${pad2(d.getMinutes())}${pad2(d.getSeconds())}`; };
-function setShareBusy(b) {
-  ['#shareBtn', '#dlBtn', '#prBtn'].forEach(s => { $(s).disabled = b; });
-  $('#resWait').style.display = b ? '' : 'none'; $('#resImg').style.opacity = b ? .25 : 1;
+let shareBusy = false;
+function setShareBusy(b) { // buttons stay put while a new size develops; only the picture shows it's working
+  shareBusy = b; ['#shareBtn', '#dlBtn', '#prBtn'].forEach(s => { $(s).disabled = false; $(s).classList.toggle('waiting', b); });
+  $('#resWait').style.display = b ? '' : 'none'; $('#resImg').style.opacity = b && $('#resImg').src ? .55 : 1;
+}
+const notReady = () => { if (!shareBusy && prep.url) return false; toast('One sec, your picture is still developing…', 1600); return true; };
+/* every finished strip is saved to the party gallery automatically (replaced, not duplicated, if the guest goes back and edits) */
+async function autoSaveGallery() {
+  if (!S.photos.some(Boolean)) return;
+  const sig = JSON.stringify(DKEYS.filter(k => k !== 'format').map(k => S[k])) + '|' + S.photos.map(p => p && p.id).join(',');
+  if (S.galSig === sig) return;
+  try {
+    const blob = await canvasBlob(finalCanvas('jpeg', S.format in FORMATS ? S.format : 'post'), 'jpeg');
+    if (S.galId != null) await DB.del(S.galId);
+    S.galId = await DB.put(blob); S.galSig = sig;
+  } catch (e) { }
 }
 async function prepareShare() {
   const tok = ++prepTok, fmt = settings.format, size = shareSize;
@@ -2442,11 +2468,11 @@ async function prepareShare() {
   prep = { blob, file, name, url: URL.createObjectURL(blob) };
   $('#resImg').src = prep.url; $('#printImg').src = prep.url;
   setShareBusy(false); updateShareNote();
+  if (!S.galSaving) { S.galSaving = true; await sleep(60); await autoSaveGallery(); S.galSaving = false; }
 }
 function markShare() {
   $$('#fmtSeg button').forEach(b => b.classList.toggle('on', b.dataset.fmt === settings.format));
   $$('#sizeSeg button').forEach(b => b.classList.toggle('on', b.dataset.size === shareSize));
-  $('#galOpt').style.display = settings.gallery ? '' : 'none';
 }
 function updateShareNote() {
   const ok = canShareFile(prep.file);
@@ -2458,7 +2484,7 @@ function updateShareNote() {
     : "This browser can't open the share menu, so use Download, then send the file on. (AirDrop needs Safari on a Mac.)";
   $('#shNote').textContent = t;
 }
-enter.share = () => { $('#galTog').checked = true; shareSize = S.format in FORMATS ? S.format : 'post'; prepareShare(); confetti(70); Sound.tada(); };
+enter.share = () => { shareSize = S.format in FORMATS ? S.format : 'post'; prepareShare(); Sound.tada(); };
 async function shareFile(file) {
   if (!canShareFile(file)) { toast("Sharing isn't available here. Use Download instead."); return; }
   try { await navigator.share({ files: [file] }); }
@@ -2483,7 +2509,7 @@ const DB = {
     const db = await this.open(); if (!db) throw new Error('no db');
     return new Promise((res, rej) => { const t = db.transaction('strips', mode), r = fn(t.objectStore('strips')); let out; if (r) r.onsuccess = () => { out = r.result; }; t.oncomplete = () => res(out); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error); });
   },
-  async put(blob) { const rec = { id: Date.now() + Math.random(), t: Date.now(), type: blob.type, data: await blob.arrayBuffer() }; try { await this.tx('readwrite', s => s.put(rec)); } catch (e) { this.mem.push(rec); } },
+  async put(blob) { const rec = { id: Date.now() + Math.random(), t: Date.now(), type: blob.type, data: await blob.arrayBuffer() }; try { await this.tx('readwrite', s => s.put(rec)); } catch (e) { this.mem.push(rec); } return rec.id; },
   async all() { let a = []; try { a = (await this.tx('readonly', s => s.getAll())) || []; } catch (e) { } return [...a, ...this.mem].sort((x, y) => y.t - x.t); },
   async del(id) { try { await this.tx('readwrite', s => s.delete(id)); } catch (e) { } this.mem = this.mem.filter(r => r.id !== id); },
   async clear() { try { await this.tx('readwrite', s => s.clear()); } catch (e) { } this.mem = []; },
@@ -2509,7 +2535,6 @@ function openViewer(v) {
   viewing = v; $('#viewImg').src = v.url;
   try { v.file = v.file || new File([v.blob], v.name, { type: v.blob.type }); } catch (e) { }
   $('#vShare').style.display = canShareFile(v.file) ? '' : 'none';
-  $('#vDelete').hidden = !(v.id != null && Date.now() < hostUntil);
   $('#viewTip').style.display = isIOS ? '' : 'none';
   $('#viewer').classList.add('on');
 }
@@ -2539,17 +2564,16 @@ function confetti(n = 160) {
 
 /* ---------- session lifecycle ---------- */
 async function finishSession(save) {
-  let blobP = null;
-  if (save && settings.gallery && $('#galTog').checked && S.photos.length) { try { blobP = canvasBlob(finalCanvas('jpeg', S.format || 'post'), 'jpeg'); } catch (e) { } }
+  const saveP = save ? autoSaveGallery() : null; // already saved on the share screen; this only catches late edits
+  await saveP;
   S.tone = 'none'; resetDesign(); curTab = 'fav'; undoStack = [];
   if (prep.url) { URL.revokeObjectURL(prep.url); prep = {}; }
   go('again');
-  if (blobP) { try { await DB.put(await blobP); } catch (e) { } }
 }
 function startSession() { S.tone = 'none'; resetDesign(); curTab = 'fav'; setSide(true); curtainTo('booth'); }
 function setSide(open) {
   $('#booth').classList.toggle('sidecol', !open); const t = $('#sideTog');
-  t.setAttribute('aria-expanded', open); t.querySelector('span').textContent = open ? 'hide options' : 'show options';
+  t.setAttribute('aria-expanded', open); const l = open ? 'Hide options' : 'Show options'; t.setAttribute('aria-label', l); t.title = l;
 }
 /* walking into the booth: the velvet curtain sweeps shut, then parts and gathers into the booth's drapes */
 let curtainBusy = false;
@@ -2573,7 +2597,7 @@ async function curtainTo(id) {
 /* ---------- host settings, idle reset, wake lock ---------- */
 function openHost() {
   hostUntil = Date.now() + 10 * 60 * 1000;
-  $('#hSound').checked = settings.sound; $('#hMirror').checked = settings.mirror; $('#hGallery').checked = settings.gallery; $('#hShowGal').checked = settings.showGallery;
+  $('#hSound').checked = settings.sound; $('#hMirror').checked = settings.mirror; $('#hShowGal').checked = settings.showGallery;
   $$('#hCount button').forEach(b => b.classList.toggle('on', +b.dataset.v === settings.countdown));
   $('#hDate').value = settings.date || `${partyDate().getFullYear()}-${pad2(partyDate().getMonth() + 1)}-${pad2(partyDate().getDate())}`;
   $('#hostOv').classList.add('on'); sketchAll($('#hostOv')); listCameras();
@@ -2587,7 +2611,6 @@ function openHost() {
 })();
 $('#hSound').onchange = e => { settings.sound = e.target.checked; saveSettings(); syncSoundIcons(); };
 $('#hMirror').onchange = e => { settings.mirror = e.target.checked; saveSettings(); if (Cam.live()) Cam.start(); };
-$('#hGallery').onchange = e => { settings.gallery = e.target.checked; saveSettings(); refreshWelcome(); };
 $('#hShowGal').onchange = e => { settings.showGallery = e.target.checked; saveSettings(); refreshWelcome(); };
 $('#hCam').onchange = e => { settings.deviceId = e.target.value; Cam.facing = 'user'; saveSettings(); Cam.stop(); if (screen === 'booth') Cam.start(); };
 $('#hDate').onchange = e => { settings.date = e.target.value; saveSettings(); };
@@ -2597,7 +2620,6 @@ $('#capIn').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.b
 $('#brandTog').onchange = e => { pushUndo(); S.brand = e.target.checked; requestDraw(); };
 $('#dateTog').onchange = e => { pushUndo(); S.showDate = e.target.checked; requestDraw(); };
 $('#stampTog').onchange = e => { pushUndo(); S.camStamp = e.target.checked; requestDraw(); };
-$('#galTog').onchange = () => { };
 
 let idleOn = false, idleLeft = 0;
 setInterval(() => {
@@ -2687,19 +2709,17 @@ document.addEventListener('click', async e => {
     case 'surprise': surprise(); break;
     case 'undoDoodle': if (S.strokes.length) { pushUndo(); S.strokes.pop(); requestDraw(); } break;
     case 'clearDoodle': if (S.strokes.length) { pushUndo(); S.strokes = []; requestDraw(); } break;
-    case 'share': shareFile(prep.file); break;
-    case 'download': if (prep.url) downloadURL(prep.url, prep.name); break;
-    case 'print': if (prep.url) { try { window.print(); } catch (err) { toast("Printing isn't available here."); } } break;
+    case 'share': if (!notReady()) shareFile(prep.file); break;
+    case 'download': if (!notReady()) downloadURL(prep.url, prep.name); break;
+    case 'print': if (!notReady()) { try { window.print(); } catch (err) { toast("Printing isn't available here."); } } break;
     case 'viewFull': if (prep.url) openViewer({ url: prep.url, blob: prep.blob, file: prep.file, name: prep.name }); break;
     case 'finish': finishSession(true); break;
     case 'vClose': $('#viewer').classList.remove('on'); break;
     case 'vShare': if (viewing) shareFile(viewing.file); break;
     case 'vDownload': if (viewing) downloadURL(viewing.url, viewing.name); break;
-    case 'vDelete': if (viewing && viewing.id != null && await ask('Delete this strip?', 'It will be removed from the party gallery on this device.', 'Delete')) { await DB.del(viewing.id); $('#viewer').classList.remove('on'); enter.gallery(); } break;
     case 'idleStay': hideIdle(); break;
     case 'closeHost': $('#hostOv').classList.remove('on'); refreshWelcome(); break;
     case 'fullscreen': { const el = document.documentElement, f = el.requestFullscreen || el.webkitRequestFullscreen; try { if (f) await f.call(el); else toast('On iPad, use Share › Add to Home Screen for a full-screen booth.', 5000); } catch (err) { toast('On iPad, use Share › Add to Home Screen for a full-screen booth.', 5000); } break; }
-    case 'clearGallery': if (await ask('Clear the party gallery?', 'This deletes every strip saved on this device. It cannot be undone.', 'Delete all')) { await DB.clear(); refreshWelcome(); toast('Gallery cleared'); } break;
   }
 });
 
