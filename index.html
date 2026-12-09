@@ -693,7 +693,12 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.1;stro
 .gal-grid button:nth-child(3n){transform:rotate(-1.5deg)}.gal-grid button:nth-child(3n+1){transform:rotate(1.2deg)}
 .gal-grid img{display:block;width:100%;height:auto;box-shadow:0 10px 22px rgba(46,26,31,.2);background:var(--paper-2)}
 .gal-empty{grid-column:1/-1;text-align:center;padding:60px 20px;font:400 34px/1.1 var(--hand);color:var(--rust)}
-.gal-priv{margin:0 0 18px;text-align:center;font:600 12px/1.4 var(--type);letter-spacing:.16em;color:var(--mute)}
+.gal-priv{margin:0 0 14px;text-align:center;font:600 12px/1.4 var(--type);letter-spacing:.16em;color:var(--mute)}
+.gal-save{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;margin:0 auto 22px}
+.gal-save[hidden]{display:none}
+.gal-save span{width:100%;text-align:center;font:italic 400 22px/1 var(--serif);color:var(--rust)}
+.gal-save .btn{min-height:48px;font-size:15px;padding:0 20px}
+.gal-save .btn[disabled]{opacity:.55}
 </style>
 <section id="gallery" class="screen" aria-label="Party gallery">
   <div class="bar">
@@ -703,6 +708,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.1;stro
   </div>
   <div class="gal-main">
     <p class="gal-priv">THESE LIVE ONLY ON THIS DEVICE · NOTHING IS UPLOADED</p>
+    <div class="gal-save" id="galSave" hidden><span id="galTotal"></span><button class="btn light" data-act="saveZip" id="saveZip"><svg class="i"><use href="#i-down"/></svg>Save all · ZIP</button><button class="btn" data-act="savePdf" id="savePdf"><svg class="i"><use href="#i-down"/></svg>Save all · PDF</button></div>
     <div class="gal-grid" id="galGrid"></div>
   </div>
 </section>
@@ -2823,8 +2829,78 @@ enter.welcome = () => { fitWelcome(); refreshWelcome(); pencilAll($('#welcome'))
 enter.gallery = async () => {
   galUrls.forEach(u => URL.revokeObjectURL(u)); galUrls = [];
   galRecs = await DB.all();
+  $('#galSave').hidden = !galRecs.length; $('#galTotal').textContent = `${galRecs.length} ${galRecs.length === 1 ? 'strip' : 'strips'} tonight`;
   $('#galGrid').innerHTML = galRecs.length ? galRecs.map((r, i) => { const u = URL.createObjectURL(recBlob(r)); galUrls.push(u); return `<button data-gal="${i}"><img src="${u}" alt="Photostrip ${galRecs.length - i}"></button>`; }).join('') : '<div class="gal-empty">no strips yet. go make some memories!</div>';
 };
+/* ---------- save the whole gallery: a ZIP of the pictures, or one PDF with a strip per page (built here, offline) ---------- */
+const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(u8) { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = CRC_T[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function makeZip(files) { // files: [{name, data: Uint8Array}] -> Blob (stored, no compression: JPEGs are already compressed)
+  const enc = new TextEncoder(), parts = [], central = []; let off = 0;
+  const d = new Date(), dt = ((d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1)) & 0xFFFF, dd = (((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate()) & 0xFFFF;
+  for (const f of files) {
+    const nm = enc.encode(f.name), crc = crc32(f.data), h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true); h.setUint16(10, dt, true); h.setUint16(12, dd, true);
+    h.setUint32(14, crc, true); h.setUint32(18, f.data.length, true); h.setUint32(22, f.data.length, true); h.setUint16(26, nm.length, true); h.setUint16(28, 0, true);
+    parts.push(h.buffer, nm, f.data);
+    const cdh = new DataView(new ArrayBuffer(46));
+    cdh.setUint32(0, 0x02014b50, true); cdh.setUint16(4, 20, true); cdh.setUint16(6, 20, true); cdh.setUint16(8, 0x0800, true); cdh.setUint16(10, 0, true); cdh.setUint16(12, dt, true); cdh.setUint16(14, dd, true);
+    cdh.setUint32(16, crc, true); cdh.setUint32(20, f.data.length, true); cdh.setUint32(24, f.data.length, true); cdh.setUint16(28, nm.length, true); cdh.setUint32(42, off, true);
+    central.push(cdh.buffer, nm); off += 30 + nm.length + f.data.length;
+  }
+  const cdSize = central.reduce((a, p) => a + (p.byteLength != null ? p.byteLength : p.length), 0), e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, cdSize, true); e.setUint32(16, off, true);
+  return new Blob([...parts, ...central, e.buffer], { type: 'application/zip' });
+}
+function jpegInfo(u8) { // width, height, colour components from the JPEG's frame header
+  let i = 2; while (i < u8.length) { if (u8[i] !== 0xFF) { i++; continue; } const m = u8[i + 1], len = (u8[i + 2] << 8) | u8[i + 3];
+    if (m >= 0xC0 && m <= 0xCF && m !== 0xC4 && m !== 0xC8 && m !== 0xCC) return { h: (u8[i + 5] << 8) | u8[i + 6], w: (u8[i + 7] << 8) | u8[i + 8], n: u8[i + 9] };
+    i += 2 + len; }
+  return null;
+}
+function makePdf(imgs) { // imgs: [{data: Uint8Array (JPEG), w, h, n}] -> Blob, one picture per page, page shaped like the picture
+  const enc = new TextEncoder(), parts = [], offs = []; let pos = 0;
+  const put = x => { const b = typeof x === 'string' ? enc.encode(x) : x; parts.push(b); pos += b.length; };
+  const obj = (id, body) => { offs[id] = pos; put(`${id} 0 obj\n`); body(); put('\nendobj\n'); };
+  put('%PDF-1.4\n'); put(new Uint8Array([37, 226, 227, 207, 211, 10])); // binary marker line
+  const kids = imgs.map((_, k) => 3 + k * 3);
+  obj(1, () => put('<< /Type /Catalog /Pages 2 0 R >>'));
+  obj(2, () => put(`<< /Type /Pages /Count ${imgs.length} /Kids [${kids.map(k => k + ' 0 R').join(' ')}] >>`));
+  imgs.forEach((im, k) => {
+    const pid = 3 + k * 3, cid = pid + 1, iid = pid + 2, PW = 432, PH = Math.round(432 * im.h / im.w * 100) / 100;
+    obj(pid, () => put(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /XObject << /Im${k} ${iid} 0 R >> >> /Contents ${cid} 0 R >>`));
+    const cs = `q ${PW} 0 0 ${PH} 0 0 cm /Im${k} Do Q`;
+    obj(cid, () => { put(`<< /Length ${cs.length} >>\nstream\n`); put(cs); put('\nendstream'); });
+    obj(iid, () => { put(`<< /Type /XObject /Subtype /Image /Width ${im.w} /Height ${im.h} /ColorSpace /${im.n === 1 ? 'DeviceGray' : im.n === 4 ? 'DeviceCMYK' : 'DeviceRGB'} /BitsPerComponent 8 /Filter /DCTDecode /Length ${im.data.length} >>\nstream\n`); put(im.data); put('\nendstream'); });
+  });
+  const n = 3 + imgs.length * 3, xref = pos;
+  put(`xref\n0 ${n}\n0000000000 65535 f \n` + offs.slice(1, n).map(o => String(o).padStart(10, '0') + ' 00000 n \n').join(''));
+  put(`trailer\n<< /Size ${n} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+  return new Blob(parts, { type: 'application/pdf' });
+}
+async function asJpeg(rec) { // gallery pictures are JPEG; anything else is converted
+  let blob = recBlob(rec);
+  if (blob.type !== 'image/jpeg') { const bm = await createImageBitmap(blob), cv = document.createElement('canvas'); cv.width = bm.width; cv.height = bm.height; cv.getContext('2d').drawImage(bm, 0, 0); blob = await canvasBlob(cv, 'jpeg'); }
+  return new Uint8Array(await blob.arrayBuffer());
+}
+let savingAll = false;
+async function saveAll(kind) {
+  if (savingAll) return; const recs = (await DB.all()).slice().reverse(); // oldest first
+  if (!recs.length) { toast('No strips saved yet.'); return; }
+  savingAll = true; const btn = $(kind === 'zip' ? '#saveZip' : '#savePdf'), was = btn.innerHTML; $('#saveZip').disabled = $('#savePdf').disabled = true;
+  try {
+    const items = [];
+    for (let i = 0; i < recs.length; i++) { btn.textContent = `Packing ${i + 1} of ${recs.length}…`; items.push(await asJpeg(recs[i])); await sleep(0); }
+    const stamp = dateStr().replace(/[^0-9]+/g, '-'), base = `Hibas-26th-photobooth-${stamp}`;
+    let blob, name;
+    if (kind === 'zip') { blob = makeZip(items.map((d, i) => ({ name: `Hibas-26th-strip-${String(i + 1).padStart(3, '0')}.jpg`, data: d }))); name = base + '.zip'; }
+    else { blob = makePdf(items.map(d => ({ data: d, ...(jpegInfo(d) || { w: 1080, h: 1350, n: 3 }) }))); name = base + '.pdf'; }
+    const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    toast(`${recs.length} ${recs.length === 1 ? 'strip' : 'strips'} saved as ${kind === 'zip' ? 'a ZIP' : 'a PDF'}${isIOS ? ' in Files › Downloads' : ' to your Downloads folder'}.`, 4200);
+  } catch (e) { toast("Couldn't pack them all here. Try the other format, or save strips one by one."); }
+  btn.innerHTML = was; $('#saveZip').disabled = $('#savePdf').disabled = false; savingAll = false;
+}
 let viewing = null, hostUntil = 0;
 function openViewer(v) {
   viewing = v; $('#viewImg').src = v.url;
@@ -2991,6 +3067,8 @@ document.addEventListener('click', async e => {
       clearInterval(againTimer); resetDesign(); go('welcome'); break;
     case 'flip': if (shooting) return; Cam.facing = Cam.facing === 'user' ? 'environment' : 'user'; settings.deviceId = ''; Cam.start(); break;
     case 'shoot': onShoot(); break;
+    case 'saveZip': saveAll('zip'); break;
+    case 'savePdf': saveAll('pdf'); break;
     case 'sidetog': if (shooting) return; setSide($('#booth').classList.contains('sidecol')); Sound.pop(); break;
     case 'peek': if (!shooting) { togglePeek(); Sound.pop(); } break;
     case 'flashTog': settings.flash = !settings.flash; saveSettings(); updateShootUI(); break;
