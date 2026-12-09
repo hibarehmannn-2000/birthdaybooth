@@ -770,6 +770,115 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.1;stro
     <button class="btn rust" data-act="closeHost"><svg class="i"><use href="#i-check"/></svg>Done</button>
   </div>
 </div></div>
+
+<!-- ============ PHONES (iPhone and Android, held upright) ============ -->
+<style>
+@media (max-width:600px) and (max-aspect-ratio:1/1){
+  .bar{min-height:0;padding:10px 12px 4px;gap:8px}
+  .bar h2{font-size:clamp(24px,7.2vw,32px)}
+  .ibtn{width:44px;height:44px}
+  /* welcome */
+  .w-wrap{padding:60px 20px 20px}
+  .collage{height:min(36vh,330px);min-height:230px;width:min(340px,86vw);margin-bottom:clamp(30px,5vh,48px)}
+  .collage .tape{width:64px;height:20px}
+  .w-scribble{display:none}
+  .w-kick{font-size:10px;letter-spacing:.28em;margin-bottom:14px}
+  .w-title{font-size:clamp(54px,16.5vw,80px)}
+  .w-sub{font-size:21px;margin-top:16px}
+  .w-date{font-size:12px;margin-bottom:24px}
+  /* camera */
+  .booth-main{padding:0 10px calc(8px + var(--sb));gap:6px}
+  .stage{flex:none;gap:6px;height:min(50vh,calc(100vw * .78 + 56px));height:min(50dvh,calc(100vw * .78 + 56px))}
+  .vpf.sk{padding:8px;border-radius:18px}
+  .viewport,.vpi{border-radius:12px}
+  .tray{min-height:42px;gap:7px}
+  .tray i{width:50px;height:38px;border-radius:9px;font-size:13px;border-width:2px}
+  .peek{width:58px;padding:4px 4px 2px;left:2px}
+  .peek .tp{height:10px;top:-6px}
+  .peek em{font-size:11px;padding-top:1px}
+  .side{flex:1;min-height:0;gap:4px}
+  .side-scroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;gap:2px}
+  .side h3{font-size:22px}
+  .stabs button{min-height:32px;padding:0 10px;font-size:12px}
+  #booth .favs{grid-auto-columns:80px;gap:6px}
+  .looks{grid-auto-columns:72px}
+  .fav,.lay,.look{font-size:10.5px;border-radius:12px}
+  .side-bottom{gap:10px}
+  .star-btn{width:80px;height:76px}
+  #shootLbl{font-size:24px}
+  .pill{min-height:40px;padding:0 14px;font-size:13px}
+  .count span{font-size:clamp(96px,30vw,150px)}
+  .count span.ch{font-size:clamp(64px,19vw,100px)}
+  .prompt{font-size:22px;padding:10px 16px 8px}
+  .cam-msg h3{font-size:22px}.cam-msg p{font-size:14px}.cam-msg .tips{font-size:13px}
+  /* the print comes out */
+  #review .rv-main{justify-content:flex-start;overflow-y:auto;padding:12px 16px calc(20px + var(--sb));gap:10px}
+  #review .dispenser{flex:none;height:54vh;height:54dvh;gap:10px}
+  .dsign.sk{padding:10px 18px 8px;font-size:11px}
+  .dslot.sk{padding:14px 18px 16px;border-width:3px}
+  .yours{font-size:34px}
+  .rv-side{gap:10px}
+  .rv-side .btn.big{min-height:52px;font-size:17px}
+  .rt p{font-size:22px;text-align:center}
+  .shots{justify-content:center;gap:8px}
+  .shot,.shot canvas{width:68px}
+  .rv-side .link{align-self:center}
+  /* editor */
+  .ed-top{gap:6px;padding:8px 10px}
+  .ed-top h2{font-size:26px}
+  .ed-top .r{gap:6px}
+  .ed-top .r .pill{font-size:0;gap:0;min-height:42px;min-width:44px;justify-content:center;padding:0 11px}
+  .ed-main{padding:8px 10px calc(10px + var(--sb));gap:8px}
+  .ed-stage{border-radius:20px}
+  .ed-wrap{padding:44px 8px 64px}
+  .fmt-tabs{top:8px;padding:3px;gap:2px}
+  .fmt-tabs button{min-height:32px;padding:0 9px;font-size:11.5px}
+  .ed-panel{height:52%;gap:8px}
+  .tab{min-height:42px;padding:0 13px;font-size:14px}
+  .tab svg.i{width:17px;height:17px}
+  .panes{border-radius:18px}
+  .pane{padding:12px 12px 16px}
+  .pane h4{font-size:18px;margin:14px 0 8px}
+  .pane .hint{font-size:13px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+  .grid.sm{grid-template-columns:repeat(auto-fill,minmax(64px,1fr))}
+  .opt{font-size:12.5px;border-radius:12px}
+  .seg button{min-height:42px;padding:0 12px;font-size:14px}
+  .ed-foot .btn.big{min-height:52px;font-size:17px}
+  .stk-tools button{width:44px;height:44px}
+  /* take it home */
+  #share .sh-main{overflow-y:auto;padding-left:16px;padding-right:16px}
+  .sh-r{gap:9px;padding-bottom:calc(16px + var(--sb))}
+  .sh-r h3{font-size:32px}
+  .sh-r .seg button{font-size:12.5px;padding:0 6px;min-height:42px}
+  .sh-row .btn{padding:0 10px;font-size:16px}
+  .sh-note{font-size:13px}
+  /* wrap-up, gallery */
+  #again h2{font-size:clamp(52px,16vw,72px)}
+  #again p{font-size:26px;margin:10px 0 24px}
+  #again .btn.big{min-height:52px;font-size:17px;padding:0 22px}
+  .gal-main{padding:8px 14px calc(20px + var(--sb))}
+  .gal-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .gal-priv{font-size:10.5px;letter-spacing:.12em}
+  .curtain .csign{padding:12px 20px 10px}
+}
+@media (max-width:600px) and (max-aspect-ratio:1/1) and (max-height:720px){ /* iPhone SE and other short phones */
+  .stage{height:min(44vh,calc(100vw * .7 + 50px))}
+  #booth .favs{grid-auto-columns:68px}.looks{grid-auto-columns:64px}
+  .star-btn{width:70px;height:66px}#shootLbl{font-size:21px}
+  .side h3{font-size:20px}
+}
+/* phones turned sideways are too short for the booth: ask for upright */
+.rotate-hint{display:none}
+@media (orientation:landscape) and (max-height:500px) and (pointer:coarse){
+  .rotate-hint{display:flex;position:fixed;inset:0;z-index:200;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:var(--cherry) var(--grain);color:var(--paper);text-align:center;padding:20px}
+  .rotate-hint svg{width:70px;height:70px;fill:none;stroke:var(--blush);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;animation:rot 2.4s ease-in-out infinite}
+  .rotate-hint b{font:italic 400 34px/1.05 var(--serif)}
+  .rotate-hint span{font:500 11px/1 var(--ui);letter-spacing:.26em;color:var(--blush);text-transform:uppercase}
+}
+@keyframes rot{0%,30%{transform:rotate(-90deg)}60%,100%{transform:rotate(0)}}
+</style>
+<div class="rotate-hint" aria-live="polite"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="15" y="5" width="18" height="38" rx="4"/><path d="M22 38h4"/></svg><b>Turn your phone upright</b><span>the booth works best held vertically</span></div>
 <script>
 (() => {
 'use strict';
@@ -815,6 +924,8 @@ const LAYOUTS = [
   { id: 'single', name: 'Polaroid', shots: 1 },
   { id: 'grid4', name: 'Square quad', shots: 4 },
   { id: 'ace', name: 'Ace of hearts', shots: 1 },
+  // shapes used only by favourite templates (not listed in the Layouts picker)
+  { id: 'photo1', name: 'Photo card', shots: 1, hidden: true }, { id: 'heart1', name: 'Heart', shots: 1, hidden: true }, { id: 'lace1', name: 'Lace card', shots: 1, hidden: true },
 ];
 const LAY = Object.fromEntries(LAYOUTS.map(l => [l.id, l]));
 function geom(id) {
@@ -828,6 +939,9 @@ function geom(id) {
   switch (id) {
     case 'strip3': return strip(3);
     case 'strip2': return strip(2);
+    case 'photo1': return { W: 1240, H: 1520, slots: [{ x: 80, y: 80, w: 1080, h: 1340 }], text: { x: 80, y: 1430, w: 1080, h: 70 } };
+    case 'heart1': return { W: 1260, H: 1200, slots: [{ x: 100, y: 95, w: 1060, h: 980 }], text: null, ace: true, heartOnly: true };
+    case 'lace1': return { W: 1300, H: 1880, slots: [{ x: 150, y: 330, w: 1000, h: 1220 }], text: { x: 150, y: 1600, w: 1000, h: 200 } };
     case 'ace': return { W: 1500, H: 2100, slots: [{ x: 170, y: 300, w: 1160, h: 1060 }], text: { x: 150, y: 1440, w: 1200, h: 470 }, ace: true };
     case 'single': return { W: 1500, H: 2155, slots: [{ x: 80, y: 80, w: 1340, h: 1675 }], text: { x: 80, y: 1790, w: 1340, h: 300 }, perf: 1775 };
     case 'grid4': {
@@ -865,11 +979,16 @@ const FILTERS = [
 ];
 /* Star-struck: black & white photo sprinkled with shiny foil star stickers */
 const FOIL = [['#F6C75A', '#C98A1E'], ['#92D35A', '#4E9A2A'], ['#F0614A', '#B8291C'], ['#5AA8F0', '#2266B8'], ['#F49A45', '#C2611B'], 'holo', 'holo', 'holo'];
-function drawFoilStars(c, w, h, seed) {
-  const R = seeded(seed), m = Math.min(w, h), cols = 5, cw = w / cols, rows = Math.max(3, Math.round(h / cw)), ch = h / rows;
-  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
-    if (R() < .12) continue;
-    const r = m * (.04 + R() * .02), x = (i + .15 + R() * .7) * cw, y = (j + .15 + R() * .7) * ch, rot = (R() - .5) * 1.1, f = FOIL[Math.floor(R() * FOIL.length)];
+function drawFoilStars(c, w, h, seed) { // a light sprinkle round the edges, keeping clear of faces in the middle
+  const R = seeded(seed), m = Math.min(w, h), n = Math.max(8, Math.round(11 * Math.sqrt(w * h) / m)), spots = [];
+  for (let t = 0; t < 900 && spots.length < n; t++) {
+    const x = R() * w, y = R() * h, dx = (x - w * .5) / (w * .3), dy = (y - h * .44) / (h * .38);
+    if (dx * dx + dy * dy < 1) continue; // the face zone
+    if (spots.some(p => Math.hypot(p[0] - x, p[1] - y) < m * .2)) continue;
+    spots.push([x, y]);
+  }
+  for (const [x, y] of spots) {
+    const r = m * (.022 + R() * .013), rot = (R() - .5) * 1.1, f = FOIL[Math.floor(R() * FOIL.length)];
     let g;
     if (f === 'holo') { const a = R() * 6.3; g = c.createLinearGradient(Math.cos(a) * r * .7, Math.sin(a) * r * .7, -Math.cos(a) * r * .7, -Math.sin(a) * r * .7); ['#FF8FCB', '#7DB8FF', '#FFF07A', '#9E7BFF', '#6FEACB', '#FF8FCB'].forEach((col, k) => g.addColorStop(k / 5, col)); }
     else { g = c.createLinearGradient(-r, -r, r * .6, r); g.addColorStop(0, f[0]); g.addColorStop(1, f[1]); } // star5 draws around its own centre
@@ -911,6 +1030,7 @@ const BGS = [
   { id: 'dusty', name: 'Dusty pink', c: '#C98B93' },
   { id: 'wine', name: 'Wine', c: '#7A2A33' },
   { id: 'cherry', name: 'Cherry velvet', c: '#4A1D1F' },
+  { id: 'linen', name: 'Linen', c: '#E3D7C3', pat: 'linen' },
   { id: 'ink', name: 'Bordeaux noir', c: '#2E1A1F' },
 ];
 const BG = Object.fromEntries(BGS.map(b => [b.id, b]));
@@ -935,6 +1055,7 @@ function drawBg(c, W, H, bg) {
       if (R() < .55) c.fillRect(-u * .9, -u * .32, u * 1.8, u * .64); else { c.beginPath(); c.arc(0, 0, u * .5, 0, TAU); c.fill(); }
       c.restore();
     }
+  } else if (bg.pat === 'linen') { weave(c, W, H, u, .08, 31); fibres(c, W, H, W * H / (u * u * 8), 'rgba(120,95,70,.12)', 32);
   } else if (bg.pat === 'gingham') {
     const s = u * 5; c.globalAlpha = .42; c.fillStyle = bg.c2;
     for (let x = 0; x < W; x += 2 * s) c.fillRect(x, 0, s, H);
@@ -966,6 +1087,7 @@ const FRAMES = [
   { id: 'scallop', name: 'Scalloped' }, { id: 'ticket', name: 'Ticket stub' }, { id: 'glam', name: 'Rose gold' }, { id: 'stitch', name: 'Stitched' },
   { id: 'flush', name: 'Booth flush' }, { id: 'lace', name: 'Lace' },
   { id: 'stamp', name: 'Postage stamp' }, { id: 'gingham', name: 'Gingham' }, { id: 'stars', name: 'Star border' }, { id: 'sketch', name: 'Hand-inked' },
+  { id: 'blackedge', name: 'Film card' }, { id: 'ornate', name: 'Ornate lace' }, { id: 'starcards', name: 'Star cards' }, { id: 'linencard', name: 'Linen card' }, { id: 'heartlace', name: 'Lace heart' },
 ];
 function rr(c, x, y, w, h, r) {
   r = Math.max(0, Math.min(r, w / 2, h / 2)); c.beginPath();
@@ -976,6 +1098,14 @@ function outerClip(c, G, fr) {
   const { W, H } = G, u = Math.min(W, H) / 100;
   if (fr === 'scallop') {
     const r = u * 2.4; c.beginPath(); c.rect(r, r, W - 2 * r, H - 2 * r);
+    const edge = (len, f) => { const n = Math.max(2, Math.round(len / (r * 2))), st = len / n; for (let i = 0; i < n; i++) f(st * (i + .5)); };
+    edge(W, x => { c.moveTo(x + r, r); c.arc(x, r, r, 0, TAU); c.moveTo(x + r, H - r); c.arc(x, H - r, r, 0, TAU); });
+    edge(H, y => { c.moveTo(2 * r, y); c.arc(r, y, r, 0, TAU); c.moveTo(W, y); c.arc(W - r, y, r, 0, TAU); });
+    c.clip('nonzero'); return true;
+  }
+  if (fr === 'heartlace' && G.ace) { const b = G.slots[0], e = u * 7.5; heartShape(c, { x: b.x - e, y: b.y - e * 1.05, w: b.w + 2 * e, h: b.h + 2.2 * e }); c.clip(); return true; }
+  if (fr === 'ornate') { // fine scalloped edge
+    const r = u * 1.5; c.beginPath(); c.rect(r, r, W - 2 * r, H - 2 * r);
     const edge = (len, f) => { const n = Math.max(2, Math.round(len / (r * 2))), st = len / n; for (let i = 0; i < n; i++) f(st * (i + .5)); };
     edge(W, x => { c.moveTo(x + r, r); c.arc(x, r, r, 0, TAU); c.moveTo(x + r, H - r); c.arc(x, H - r, r, 0, TAU); });
     edge(H, y => { c.moveTo(2 * r, y); c.arc(r, y, r, 0, TAU); c.moveTo(W, y); c.arc(W - r, y, r, 0, TAU); });
@@ -1075,6 +1205,8 @@ const BACKDROPS = [
   { id: 'tiles', name: 'Maroon tiles', g: 'print' }, { id: 'blushtiles', name: 'Blush tiles', g: 'print' }, { id: 'checker', name: 'Black & white tiles', g: 'print' },
   { id: 'corduroy', name: 'Maroon corduroy', g: 'print' }, { id: 'cordstars', name: 'Corduroy & stars', g: 'print' }, { id: 'pinstripe', name: 'Dark pinstripe', g: 'print' },
   { id: 'denim', name: 'Starry denim', g: 'print' }, { id: 'pinkstripe', name: 'Pink stripe & stars', g: 'print' },
+  { id: 'loveyou', name: 'Love you script', g: 'print' }, { id: 'redpaper', name: 'Folded red paper', g: 'print' }, { id: 'polkabrown', name: 'Cocoa polka', g: 'print' },
+  { id: 'lacesplit', name: 'Lace & dots', g: 'print' }, { id: 'leather', name: 'Maroon leather', g: 'print' }, { id: 'olive', name: 'Olive canvas', g: 'print' }, { id: 'pinkred', name: 'Pink & red stripe', g: 'print' },
 ];
 function grain(c, W, H, a = .06, seed = 9, dens = 900) { const R = seeded(seed); for (let i = 0; i < W * H / dens; i++) { c.fillStyle = R() < .5 ? `rgba(255,255,255,${a * 1.6})` : `rgba(50,15,25,${a})`; c.fillRect(R() * W, R() * H, 1 + R() * 2, 1 + R() * 2); } }
 function blotches(c, W, H, n, cols, seed) { const R = seeded(seed), u = Math.min(W, H) / 100; for (let i = 0; i < n; i++) { const x = R() * W, y = R() * H, r = u * (10 + R() * 30), g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, cols[i % cols.length]); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(x - r, y - r, 2 * r, 2 * r); } }
@@ -1205,6 +1337,35 @@ function drawBackdropType(c, W, H, type) {
     case 'denim': { c.fillStyle = '#3A1620'; c.fillRect(0, 0, W, H); const R = seeded(420), g = u * .55; c.lineWidth = Math.max(.6, u * .14);
       for (let d = -H; d < W; d += g) { c.strokeStyle = R() < .5 ? `rgba(235,198,203,${.05 + R() * .07})` : `rgba(0,0,0,${.1 + R() * .12})`; c.beginPath(); c.moveTo(d, H); c.lineTo(d + H, 0); c.stroke(); }
       blotches(c, W, H, 40, ['rgba(235,198,203,.05)', 'rgba(0,0,0,.12)'], 421); grain(c, W, H, .06, 422, 420); glossyStars(c, W, H, u, 8, 423, 2.3, '#F1DDB0', '#B99560'); break; }
+    case 'loveyou': { c.fillStyle = '#ECE5D9'; c.fillRect(0, 0, W, H); blotches(c, W, H, 30, ['rgba(255,255,255,.2)', 'rgba(150,120,100,.06)'], 440); fibres(c, W, H, W * H / (u * u * 10), 'rgba(140,110,90,.1)', 441);
+      const R = seeded(442), sz = u * 7.6, rowH = u * 9.2; c.fillStyle = '#B4271F'; c.textBaseline = 'middle'; c.font = `700 ${sz}px Caveat, "Bradley Hand", cursive`;
+      const word = 'love you', ww = c.measureText(word).width + sz * .75;
+      for (let y = rowH * .5, r = 0; y < H + rowH; y += rowH, r++) for (let x = -((r * 3) % 4) * ww / 4 - ww * .2; x < W + ww; x += ww) { c.save(); c.translate(x, y + (R() - .5) * u * .4); c.rotate((R() - .5) * .05); c.globalAlpha = .85 + R() * .15; c.fillText(word, 0, 0); c.restore(); }
+      c.globalAlpha = 1; grain(c, W, H, .04, 443, 600); break; }
+    case 'redpaper': { c.fillStyle = '#8A3B34'; c.fillRect(0, 0, W, H); blotches(c, W, H, 70, ['rgba(255,190,170,.06)', 'rgba(60,10,10,.09)'], 450); fibres(c, W, H, W * H / (u * u * 7), 'rgba(40,5,5,.12)', 451); grain(c, W, H, .06, 452, 420);
+      const fold = (x0, y0, x1, y1) => { c.lineWidth = u * .5; c.strokeStyle = 'rgba(30,5,5,.18)'; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); c.lineWidth = u * .25; c.strokeStyle = 'rgba(255,200,190,.1)'; c.beginPath(); c.moveTo(x0 + u * .4, y0 + u * .4); c.lineTo(x1 + u * .4, y1 + u * .4); c.stroke(); };
+      fold(W * .5, 0, W * .5, H); fold(0, H * .34, W, H * .34); fold(0, H * .68, W, H * .68); break; }
+    case 'polkabrown': polka(c, W, H, u, '#4B2F28', '#E8DFD0', u * 13, u * 2.7, 455); weave(c, W, H, u, .05, 456); grain(c, W, H, .06, 457, 420); break;
+    case 'lacesplit': { polka(c, W, H, u, '#1C1617', '#EFEAE2', u * 5.6, u * .6, 460); grain(c, W, H, .05, 461, 450);
+      const R = seeded(462), edge = y => W * .42 + Math.sin(y / (u * 9)) * u * 2.4 + (R() - .5) * u * .6, pts = [];
+      for (let y = -u * 2; y <= H + u * 2; y += u * 1.5) pts.push([edge(y), y]);
+      c.save(); c.beginPath(); c.moveTo(0, -10); pts.forEach(p => c.lineTo(p[0], p[1])); c.lineTo(0, H + 10); c.closePath(); c.clip();
+      c.fillStyle = '#EEE7D8'; c.fillRect(0, 0, W, H);
+      c.fillStyle = '#1C1617'; for (let y = 0; y < H; y += u * 1.15) for (let x = ((y / (u * 1.15)) % 2) * u * .57; x < W * .5; x += u * 1.15) { c.beginPath(); c.ellipse(x, y, u * .36, u * .3, 0, 0, TAU); c.fill(); } // net
+      const leaf = (x, y, L, a) => { c.save(); c.translate(x, y); c.rotate(a); c.beginPath(); c.moveTo(0, 0); c.bezierCurveTo(L * .3, -L * .32, L * .75, -L * .26, L, 0); c.bezierCurveTo(L * .75, L * .26, L * .3, L * .32, 0, 0); c.fillStyle = '#EEE7D8'; c.fill();
+        c.strokeStyle = 'rgba(28,22,23,.55)'; c.lineWidth = u * .18; c.beginPath(); c.moveTo(L * .08, 0); c.lineTo(L * .92, 0); for (let k = 1; k < 6; k++) { const t = k / 6 * L; c.moveTo(t, 0); c.lineTo(t + L * .1, -L * .14); c.moveTo(t, 0); c.lineTo(t + L * .1, L * .14); } c.stroke();
+        c.fillStyle = '#1C1617'; for (let k = 1; k < 7; k++) { const t = k / 7 * L; c.beginPath(); c.arc(t, -L * .19 * Math.sin(Math.PI * k / 7), u * .22, 0, TAU); c.arc(t, L * .19 * Math.sin(Math.PI * k / 7), u * .22, 0, TAU); c.fill(); } c.restore(); };
+      for (let y = -u * 6; y < H + u * 10; y += u * 15) { const cx = W * (.1 + R() * .18), cy = y + R() * u * 5; for (let k = 0; k < 5; k++) leaf(cx, cy, u * (9 + R() * 6), -2.4 + k * .9 + (R() - .5) * .3); c.fillStyle = '#EEE7D8'; c.beginPath(); c.arc(cx, cy, u * 1.6, 0, TAU); c.fill(); }
+      c.restore();
+      c.fillStyle = '#EEE7D8'; for (let i = 0; i < pts.length - 1; i += 1) { const [x, y] = pts[i]; c.beginPath(); c.arc(x, y, u * .75, 0, TAU); c.fill(); c.fillStyle = '#1C1617'; c.beginPath(); c.arc(x - u * .1, y, u * .25, 0, TAU); c.fill(); c.fillStyle = '#EEE7D8'; }
+      grain(c, W, H, .03, 463, 700); break; }
+    case 'leather': { c.fillStyle = '#5B201D'; c.fillRect(0, 0, W, H); blotches(c, W, H, 90, ['rgba(140,60,50,.12)', 'rgba(20,0,0,.16)'], 470);
+      const R = seeded(471); c.lineCap = 'round';
+      for (let i = 0; i < W * H / (u * u * 3); i++) { let x = R() * W, y = R() * H; c.strokeStyle = R() < .7 ? 'rgba(25,5,5,.28)' : 'rgba(180,110,100,.12)'; c.lineWidth = u * (.06 + R() * .1); c.beginPath(); c.moveTo(x, y); for (let k = 0; k < 3; k++) { x += (R() - .5) * u * 3; y += (R() - .5) * u * 1.4; c.lineTo(x, y); } c.stroke(); }
+      grain(c, W, H, .07, 472, 380); break; }
+    case 'olive': { c.fillStyle = '#676636'; c.fillRect(0, 0, W, H); weave(c, W, H, u, .11, 475); blotches(c, W, H, 40, ['rgba(255,255,200,.05)', 'rgba(20,20,0,.1)'], 476); grain(c, W, H, .06, 477, 400); break; }
+    case 'pinkred': { c.fillStyle = '#E39AA6'; c.fillRect(0, 0, W, H); c.fillStyle = '#9A1B25'; { let i = 0; const p = u * 15; for (let x = (W / 2) % p - p; x < W + p; x += p) wobbleBand(c, x, p / 2, H, u * .12, 480 + i++); }
+      weave(c, W, H, u, .09, 481); inkSpeckle(c, W, H, 'rgba(255,255,255,.12)', W * H / (u * u * .8), 482, u * .1); grain(c, W, H, .05, 483, 450); break; }
     case 'pinkstripe': { c.fillStyle = '#F4CDD2'; c.fillRect(0, 0, W, H); blotches(c, W, H, 60, ['rgba(255,244,246,.22)', 'rgba(215,150,160,.07)'], 430);
       c.fillStyle = '#5B2328'; { let i = 0; const p = u * 15; for (let x = (W / 2) % p - p; x < W + p; x += p) wobbleBand(c, x, u * 6.6, H, u * .45, 431 + i++); }
       grain(c, W, H, .04, 433, 520);
@@ -1221,6 +1382,31 @@ function drawPin(c, x, y, s) { // maroon push pin
   g = c.createRadialGradient(-s * .05, -s * .05, s * .02, 0, 0, s * .28); g.addColorStop(0, '#A34A55'); g.addColorStop(1, '#5C1A22'); c.fillStyle = g; c.beginPath(); c.ellipse(-s * .04, -s * .04, s * .24, s * .2, -.5, 0, TAU); c.fill();
   c.fillStyle = 'rgba(255,235,238,.6)'; c.beginPath(); c.ellipse(-s * .14, -s * .16, s * .1, s * .05, -.7, 0, TAU); c.fill();
   c.restore();
+}
+function drawSeal(c, x, y, s) { // red wax seal
+  const R = seeded(12); c.save(); c.translate(x, y);
+  c.shadowColor = 'rgba(50,0,0,.45)'; c.shadowBlur = s * .14; c.shadowOffsetY = s * .07;
+  let g = c.createRadialGradient(-s * .12, -s * .14, s * .05, 0, 0, s * .58); g.addColorStop(0, '#D9493C'); g.addColorStop(.6, '#B32A20'); g.addColorStop(1, '#7E150F');
+  c.fillStyle = g; c.beginPath(); for (let i = 0; i <= 30; i++) { const a = i / 30 * TAU, r = s * .5 * (1 + (R() - .5) * .14 + (Math.abs(a - 1.9) < .35 ? .18 : 0)); c[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); } c.closePath(); c.fill(); c.shadowColor = 'transparent';
+  g = c.createRadialGradient(-s * .08, -s * .1, s * .02, 0, 0, s * .34); g.addColorStop(0, '#CC3A2E'); g.addColorStop(1, '#962016'); c.fillStyle = g; c.beginPath(); c.arc(0, 0, s * .32, 0, TAU); c.fill();
+  c.strokeStyle = 'rgba(80,8,4,.45)'; c.lineWidth = s * .03; c.beginPath(); c.arc(0, 0, s * .33, 0, TAU); c.stroke();
+  c.fillStyle = 'rgba(255,210,200,.45)'; c.beginPath(); c.ellipse(-s * .16, -s * .2, s * .12, s * .05, -.6, 0, TAU); c.fill();
+  c.restore();
+}
+function drawHeartClip(c, x, y, s) { // silver wire heart paperclip
+  c.save(); c.translate(x, y); const g = c.createLinearGradient(-s / 2, -s / 2, s / 2, s / 2); g.addColorStop(0, '#9EA3AA'); g.addColorStop(.45, '#F5F6F8'); g.addColorStop(1, '#8E939A');
+  const draw = (b, w) => { heartShape(c, b); c.lineWidth = w; c.strokeStyle = g; c.lineJoin = 'round'; c.stroke(); };
+  c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = s * .06; c.shadowOffsetX = s * .03; c.shadowOffsetY = s * .04;
+  draw({ x: -s / 2, y: -s / 2, w: s, h: s * .92 }, s * .055); c.shadowColor = 'transparent'; draw({ x: -s * .33, y: -s * .3, w: s * .66, h: s * .6 }, s * .05);
+  c.restore();
+}
+function drawGoldStar(c, x, y, r, rot) { // embroidered gold star patch
+  const R = seeded(Math.round(x + y)); c.save(); c.translate(x, y); c.rotate(rot);
+  const g = c.createLinearGradient(-r, -r, r, r); g.addColorStop(0, '#E6C766'); g.addColorStop(.5, '#C9A445'); g.addColorStop(1, '#9C7A2A');
+  c.shadowColor = 'rgba(0,0,0,.35)'; c.shadowBlur = r * .2; c.shadowOffsetY = r * .08; c.fillStyle = g; star5(c, 0, 0, r, 0, .12, R); c.shadowColor = 'transparent';
+  c.save(); c.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr2 = i % 2 ? r * .47 : r; c[i ? 'lineTo' : 'moveTo'](Math.cos(a) * rr2, Math.sin(a) * rr2); } c.closePath(); c.clip();
+  c.lineWidth = r * .03; for (let k = -r * 1.2; k < r * 1.2; k += r * .07) { c.strokeStyle = R() < .5 ? 'rgba(255,240,190,.35)' : 'rgba(110,80,20,.3)'; c.beginPath(); c.moveTo(k, -r); c.lineTo(k + r * .5, r); c.stroke(); }
+  c.restore(); c.restore();
 }
 function drawTape(c, x, y, w, rot, kind) { // washi tape in blush (or crinkled silver)
   const h = w * .32, R = seeded(5); c.save(); c.translate(x, y); c.rotate(rot);
@@ -1405,12 +1591,12 @@ function stickerImg(type) {
 const S = {
   layout: store.get('layout', 'classic4'), photos: [], filter: 'none', frame: 'party', bg: 'paper',
   caption: '', capStyle: 'serif', brand: true, showDate: true, camStamp: false,
-  stickers: [], strokes: [], sel: null, retake: null, compact: false, backdrop: 'torn', preset: 'hibas', format: 'post', tape: false, pin: false,
+  stickers: [], strokes: [], sel: null, retake: null, compact: false, backdrop: 'torn', preset: 'hibas', format: 'post', tape: false, pin: false, seal: false, clip: '', gstars: false,
 };
 if (!LAY[S.layout]) S.layout = 'classic4';
 let photoSeq = 0, stickerSeq = 0;
 function resetDesign() {
-  Object.assign(S, { photos: [], filter: S.tone || 'none', frame: 'party', bg: 'paper', caption: '', capStyle: 'serif', brand: true, showDate: true, camStamp: false, stickers: [], strokes: [], sel: null, retake: null, compact: false, backdrop: 'torn', preset: 'hibas', format: 'post', tape: false, pin: false, galId: null, galSig: '', galSaving: false });
+  Object.assign(S, { photos: [], filter: S.tone || 'none', frame: 'party', bg: 'paper', caption: '', capStyle: 'serif', brand: true, showDate: true, camStamp: false, stickers: [], strokes: [], sel: null, retake: null, compact: false, backdrop: 'torn', preset: 'hibas', format: 'post', tape: false, pin: false, seal: false, clip: '', gstars: false, galId: null, galSig: '', galSaving: false });
   procCache.clear();
 }
 
@@ -1515,8 +1701,26 @@ function drawText(c, G, tc, bg) {
     y += hh + gap * sc;
   }
 }
+function drawHeartLace(c, G, u, b, img) { // photo in a heart with a white crochet lace edge, nothing else
+  const lace = '#F2EFEA', e = u * 6.2;
+  c.clearRect(0, 0, G.W, G.H);
+  c.fillStyle = lace; heartShape(c, { x: b.x - e, y: b.y - e * 1.05, w: b.w + 2 * e, h: b.h + 2.2 * e }); c.fill();
+  { const pts = heartPts({ x: b.x - e, y: b.y - e * 1.05, w: b.w + 2 * e, h: b.h + 2.2 * e }, 500); let acc = 0; // scalloped crochet edge
+    for (let i = 0; i < pts.length; i++) { const p = pts[i], qq = pts[(i + 1) % pts.length]; acc += Math.hypot(qq[0] - p[0], qq[1] - p[1]); if (acc < u * 2.4) continue; acc = 0; c.fillStyle = lace; c.beginPath(); c.arc(p[0], p[1], u * 1.5, 0, TAU); c.fill(); c.strokeStyle = 'rgba(150,140,130,.4)'; c.lineWidth = u * .1; c.stroke(); } }
+  // crochet texture: rings of punched holes and little petals
+  const ring = (k, rad, holeR, petals) => { const bx = { x: b.x - e * k, y: b.y - e * k * 1.05, w: b.w + 2 * e * k, h: b.h + 2.2 * e * k }, pts = heartPts(bx, 400); let acc = 0; const step = rad;
+    c.save(); c.globalCompositeOperation = 'destination-out';
+    for (let i = 0; i < pts.length; i++) { const p = pts[i], qq = pts[(i + 1) % pts.length]; acc += Math.hypot(qq[0] - p[0], qq[1] - p[1]); if (acc < step) continue; acc = 0; c.beginPath(); c.arc(p[0], p[1], holeR, 0, TAU); c.fill(); }
+    c.restore();
+    if (petals) { c.strokeStyle = 'rgba(150,140,130,.45)'; c.lineWidth = u * .12; acc = 0; for (let i = 0; i < pts.length; i++) { const p = pts[i], qq = pts[(i + 1) % pts.length]; acc += Math.hypot(qq[0] - p[0], qq[1] - p[1]); if (acc < step) continue; acc = 0; c.beginPath(); c.arc(p[0], p[1], holeR * 2.1, 0, TAU); c.stroke(); } } };
+  ring(1, u * 2.4, u * .5, false); ring(.68, u * 2.6, u * .62, true); ring(.36, u * 1.7, u * .4, true); ring(.12, u * 1.4, u * .28, false);
+  c.save(); heartShape(c, b); c.clip(); if (img) c.drawImage(img, b.x, b.y, b.w, b.h); else { c.fillStyle = '#D9CFC3'; c.fillRect(b.x, b.y, b.w, b.h); } c.restore();
+  heartShape(c, b); c.strokeStyle = 'rgba(160,150,140,.55)'; c.lineWidth = u * .25; c.stroke();
+}
 function drawAce(c, G, tc, bg, u, q = 1) {
-  const red = '#8E2A36', b = G.slots[0], img = processed(0, b.w * q, b.h * q);
+  const b = G.slots[0], img = processed(0, b.w * q, b.h * q);
+  if (S.frame === 'heartlace') return drawHeartLace(c, G, u, b, img);
+  const red = '#8E2A36';
   // photo in a heart
   c.save(); heartShape(c, b); c.clip();
   if (img) c.drawImage(img, b.x, b.y, b.w, b.h); else { c.fillStyle = '#D9CFC3'; c.fillRect(b.x, b.y, b.w, b.h); }
@@ -1596,6 +1800,20 @@ function render(c, G, o = {}) {
     sprockets(c, 0, 80, W, true, u, col); sprockets(c, 0, H - 80, W, true, u, col);
   }
   const q = o.q || 1;
+  if (fr === 'starcards' && !G.ace) { // separate tilted cards with stamped stars, nothing behind them
+    c.clearRect(0, 0, W, H); const band = u * 5.6, tilt = [-.07, .05, -.04, .06];
+    G.slots.forEach((s, i) => {
+      const img = processed(i, s.w * q, s.h * q), R = seeded(90 + i);
+      c.save(); c.translate(s.x + s.w / 2, s.y + s.h / 2); c.rotate(tilt[i % 4]);
+      c.shadowColor = 'rgba(20,20,0,.35)'; c.shadowBlur = u * 1.2; c.shadowOffsetY = u * .5; c.fillStyle = '#EDE3CD'; c.fillRect(-s.w / 2 - band, -s.h / 2 - band, s.w + 2 * band, s.h + 2 * band); c.shadowColor = 'transparent';
+      if (img) c.drawImage(img, -s.w / 2, -s.h / 2, s.w, s.h); else { c.fillStyle = '#D9CFC3'; c.fillRect(-s.w / 2, -s.h / 2, s.w, s.h); }
+      c.fillStyle = '#2B1D17'; const x0 = -s.w / 2 - band / 2, x1 = s.w / 2 + band / 2, y0 = -s.h / 2 - band / 2, y1 = s.h / 2 + band / 2, sz = band * .42;
+      const run = (ax, ay, bx, by) => { const L = Math.hypot(bx - ax, by - ay), n = Math.max(1, Math.round(L / (sz * 2.6))); for (let k = 0; k <= n; k++) { const t = k / n; sparkle(c, ax + (bx - ax) * t, ay + (by - ay) * t, sz * (.8 + R() * .45), (R() - .5) * .6); } };
+      run(x0, y0, x1, y0); run(x0, y1, x1, y1); run(x0, y0, x0, y1); run(x1, y0, x1, y1);
+      c.restore();
+    });
+    c.restore(); return;
+  }
   if (G.ace) { drawAce(c, G, tc, bg, u, q); }
   else G.slots.forEach((s0, i) => {
     const e = fr === 'flush' && !G.mag ? (G.gap || u * 3) / 2 : 0, s = e ? { x: s0.x - e, y: s0.y - e, w: s0.w + 2 * e, h: s0.h + 2 * e } : s0;
@@ -1609,10 +1827,24 @@ function render(c, G, o = {}) {
     if (fr === 'party' && !G.mag) { c.lineWidth = u * .6; c.strokeStyle = [WINE, ROSE][i % 2]; rr(c, s.x, s.y, s.w, s.h, rad); c.stroke(); }
     if (fr === 'glam' && !G.mag) { c.lineWidth = u * .35; c.strokeStyle = gold(c, G); c.strokeRect(s.x - u * .9, s.y - u * .9, s.w + u * 1.8, s.h + u * 1.8); }
     if (fr === 'stitch' && !G.mag) { c.setLineDash([u * 1.4, u]); c.lineWidth = u * .3; c.strokeStyle = tc.dark ? 'rgba(250,246,239,.7)' : 'rgba(27,20,22,.55)'; c.strokeRect(s.x - u * 1.1, s.y - u * 1.1, s.w + u * 2.2, s.h + u * 2.2); c.setLineDash([]); }
+    if (fr === 'blackedge') { c.strokeStyle = '#141011'; c.lineWidth = u * .9; c.strokeRect(s.x + u * .45, s.y + u * .45, s.w - u * .9, s.h - u * .9); c.fillStyle = '#141011'; c.fillRect(s.x, s.y + s.h - u * .9, s.w, u * .9); }
     if (fr === 'flush') { c.strokeStyle = 'rgba(0,0,0,.35)'; c.lineWidth = Math.max(1, u * .12); c.strokeRect(s.x, s.y, s.w, s.h); }
     if (fr === 'sketch') { c.lineWidth = u * .45; c.strokeStyle = tc.dark ? PAPER : INK; c.lineCap = 'round'; wobbleRect(c, s.x - u * .7, s.y - u * .7, s.w + u * 1.4, s.h + u * 1.4, u, 100 + i); }
   });
   // canvas-level frame decorations
+  if (fr === 'ornate') { // eyelet row, double rule round the photo, embossed scrolls top and bottom
+    const s0 = G.slots[0], R = seeded(3);
+    c.save(); c.globalCompositeOperation = 'destination-out'; const ins = u * 3.4, st = u * 2.1;
+    for (let x = ins; x <= W - ins; x += st) { c.beginPath(); c.arc(x, ins, u * .42, 0, TAU); c.arc(x, H - ins, u * .42, 0, TAU); c.fill(); }
+    for (let y = ins + st; y <= H - ins - st; y += st) { c.beginPath(); c.arc(ins, y, u * .42, 0, TAU); c.arc(W - ins, y, u * .42, 0, TAU); c.fill(); }
+    c.restore();
+    c.strokeStyle = 'rgba(120,100,80,.35)'; c.lineWidth = u * .25; c.strokeRect(s0.x - u * 1.2, s0.y - u * 1.2, s0.w + u * 2.4, s0.h + u * 2.4); c.lineWidth = u * .12; c.strokeRect(s0.x - u * 2, s0.y - u * 2, s0.w + u * 4, s0.h + u * 4);
+    const scroll = (cx, cy, wd, flip) => { for (const [col, off] of [['rgba(255,255,255,.75)', -u * .15], ['rgba(110,90,70,.3)', u * .15]]) { c.strokeStyle = col; c.lineWidth = u * .35; c.lineCap = 'round';
+      for (const sd of [-1, 1]) { c.beginPath(); c.moveTo(cx + off, cy + off); c.bezierCurveTo(cx + sd * wd * .2 + off, cy - flip * wd * .12 + off, cx + sd * wd * .42 + off, cy + flip * wd * .1 + off, cx + sd * wd * .5 + off, cy - flip * wd * .02 + off); c.stroke();
+        c.beginPath(); c.arc(cx + sd * wd * .5 + off, cy - flip * wd * .06 + off, wd * .045, 0, TAU * .8); c.stroke(); c.beginPath(); c.arc(cx + sd * wd * .26 + off, cy - flip * wd * .02 + off, wd * .03, 0, TAU); c.stroke(); }
+      c.beginPath(); c.arc(cx + off, cy - flip * wd * .04 + off, wd * .05, 0, TAU); c.stroke(); } };
+    scroll(W / 2, s0.y * .55, W * .62, 1); scroll(W / 2, (s0.y + s0.h + H) / 2, W * .62, -1);
+  }
   if (fr === 'stamp' && !G.mag) { c.lineWidth = u * .25; c.strokeStyle = 'rgba(40,20,20,.25)'; G.slots.forEach(s => c.strokeRect(s.x, s.y, s.w, s.h)); }
   if (fr === 'stars' && !G.mag && !G.ace) { // stamped four-point stars around the photos
     c.fillStyle = tc.dark ? '#F8F4EE' : '#231A1C'; const R = seeded(61), m = Math.min(...G.slots.map(s => s.x)), last = G.slots[G.slots.length - 1];
@@ -1649,7 +1881,7 @@ const FORMATS = {
   print: { w: 1080, h: 1440, name: 'Print', sub: '3:4' },
 };
 function placement(F, G) { // where the strip sits on the paper, in design units
-  const lace = S.frame === 'lace', fw = lace ? .6 : .72, fh = lace ? .68 : .78;
+  const lace = S.frame === 'lace', card = S.frame === 'linencard', big = G.heartOnly, fw = card ? .3 : big ? .9 : lace ? .6 : .72, fh = card ? .6 : big ? .85 : lace ? .68 : .78;
   const sc = Math.min(F.w * fw / G.W, F.h * fh / G.H), w = G.W * sc, h = G.H * sc;
   return { x: (F.w - w) / 2, y: (F.h - h) / 2 - F.h * .015, w, h, sc };
 }
@@ -1701,7 +1933,16 @@ function composeFrame(c, fmt, k, o = {}) {
     laceRing(lx, 0, 0, P.w + 2 * mg, P.h + 2 * mg, mg * 1.05, F.w / 100 * 1.1, '#F6F0E8', 11);
     c.drawImage(lc, P.x - mg - pad / k, P.y - mg - pad / k, (dw + 2 * pad) / k, (dh + 2 * pad) / k);
   }
-  c.save(); c.shadowColor = 'rgba(40,10,20,.35)'; c.shadowBlur = F.w * .028; c.shadowOffsetY = F.w * .012; c.drawImage(st, P.x, P.y, P.w, P.h); c.restore();
+  let cardR = null;
+  if (S.frame === 'linencard') { // a wide linen card behind small photos
+    cardR = { x: P.x - P.w * .68, y: P.y - P.h * .1, w: P.w * 2.36, h: P.h * 1.2 };
+    c.save(); c.shadowColor = 'rgba(40,10,20,.35)'; c.shadowBlur = F.w * .025; c.shadowOffsetY = F.w * .01; c.fillStyle = BG.linen.c; c.fillRect(cardR.x, cardR.y, cardR.w, cardR.h); c.restore();
+    c.save(); c.beginPath(); c.rect(cardR.x, cardR.y, cardR.w, cardR.h); c.clip(); c.translate(cardR.x, cardR.y); drawBg(c, cardR.w, cardR.h, BG.linen); c.restore();
+    c.drawImage(st, P.x, P.y, P.w, P.h);
+  } else { c.save(); c.shadowColor = 'rgba(40,10,20,.35)'; c.shadowBlur = F.w * .028; c.shadowOffsetY = F.w * .012; c.drawImage(st, P.x, P.y, P.w, P.h); c.restore(); }
+  if (S.gstars && cardR) { drawGoldStar(c, cardR.x + F.w * .015, cardR.y + F.w * .02, F.w * .065, -.2); drawGoldStar(c, cardR.x + cardR.w - F.w * .02, cardR.y + cardR.h - F.w * .16, F.w * .06, .25); drawGoldStar(c, cardR.x + cardR.w - F.w * .1, cardR.y + cardR.h - F.w * .03, F.w * .055, -.1); }
+  if (S.seal) drawSeal(c, P.x + P.w / 2, P.y + P.h * .005, F.w * .1);
+  if (S.clip === 'heart') drawHeartClip(c, P.x + P.w * .78, P.y + F.w * .02, F.w * .1);
   if (S.tape === 'silver') drawTape(c, P.x + P.w - F.w * .02, P.y + P.h - F.w * .03, F.w * .2, -.62, 'silver');
   else if (S.tape) { drawTape(c, P.x + P.w * .5, P.y + F.w * .005, Math.min(F.w * .3, P.w * .8), -.05); }
   if (S.pin) drawPin(c, P.x + F.w * .055, P.y + F.w * .05, F.w * .075);
@@ -2060,7 +2301,7 @@ const nextPose = () => { if (!poseBag.length) poseBag = [...POSES].sort(() => Ma
 const slotAspect = i => { const G = geom(S.layout), s = G.slots[clamp(i, 0, G.slots.length - 1)]; return s.w / s.h; };
 function fitViewport() {
   const wrap = $('#vpWrap'), W = wrap.clientWidth, H = wrap.clientHeight; if (!W || !H) return;
-  const pad = 50, w = Math.min(W - pad, (H - pad) * vpAspect), h = w / vpAspect, vp = $('#viewport');
+  const pad = innerWidth < 600 ? 18 : 50, w = Math.min(W - pad, (H - pad) * vpAspect), h = w / vpAspect, vp = $('#viewport');
   vp.style.width = Math.max(120, Math.floor(w)) + 'px'; vp.style.height = Math.max(90, Math.floor(h)) + 'px';
   wrap.classList.toggle('tight', (W - w - pad) / 2 < 150); drawLiveStars();
 }
@@ -2072,7 +2313,7 @@ function drawLiveStars() { // the star stickers shown over the live camera for t
   if (cv._k === `${w}x${h}`) return; cv._k = `${w}x${h}`;
   cv.width = w * d; cv.height = h * d; const x = cv.getContext('2d'); x.scale(d, d); drawFoilStars(x, w, h, 77);
 }
-function setAspectFor(i) { vpAspect = slotAspect(i); $('#viewport').classList.toggle('heart', S.layout === 'ace'); fitViewport(); }
+function setAspectFor(i) { vpAspect = slotAspect(i); $('#viewport').classList.toggle('heart', !!geom(S.layout).ace); fitViewport(); }
 (() => { // heart mask + outline for the Ace of hearts camera, same shape as the printed card
   const d = 'M' + heartPts({ x: 0, y: 0, w: 100, h: 100 }, 120).map(q => q[0].toFixed(2) + ' ' + q[1].toFixed(2)).join('L') + 'Z';
   document.documentElement.style.setProperty('--heartMask', `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'><path d='${d}'/></svg>`)}")`);
@@ -2083,7 +2324,7 @@ function renderLayouts() {
   const el = $('#layouts'), sig = JSON.stringify(DKEYS.filter(k => k !== 'layout' && k !== 'preset').map(k => S[k]));
   if (el.dataset.sig !== sig || !el.children.length) { // only redraw the mini previews when the design changed
     el.dataset.sig = sig;
-    el.innerHTML = LAYOUTS.map(l => `<button class="lay" data-lay="${l.id}"><canvas width="216" height="270"></canvas><b>${l.name}</b><small>${l.shots} ${l.shots > 1 ? 'poses' : 'pose'}</small></button>`).join('');
+    el.innerHTML = LAYOUTS.filter(l => !l.hidden).map(l => `<button class="lay" data-lay="${l.id}"><canvas width="216" height="270"></canvas><b>${l.name}</b><small>${l.shots} ${l.shots > 1 ? 'poses' : 'pose'}</small></button>`).join('');
     drawLayoutThumbs();
   }
   $$('.lay', el).forEach(b => { const on = b.dataset.lay === S.layout; b.classList.toggle('sel', on); b.setAttribute('aria-pressed', on); });
@@ -2244,7 +2485,7 @@ function renderShots() {
 }
 
 /* ---------- editor ---------- */
-const DKEYS = ['layout', 'filter', 'frame', 'bg', 'caption', 'capStyle', 'brand', 'showDate', 'camStamp', 'stickers', 'strokes', 'compact', 'backdrop', 'preset', 'format', 'tape', 'pin'];
+const DKEYS = ['layout', 'filter', 'frame', 'bg', 'caption', 'capStyle', 'brand', 'showDate', 'camStamp', 'stickers', 'strokes', 'compact', 'backdrop', 'preset', 'format', 'tape', 'pin', 'seal', 'clip', 'gstars'];
 let undoStack = [], curTab = 'fav';
 const snap = () => JSON.stringify(DKEYS.reduce((o, k) => (o[k] = S[k], o), {}));
 function pushUndo() { const s = snap(); if (undoStack[undoStack.length - 1] !== s) { undoStack.push(s); if (undoStack.length > 50) undoStack.shift(); } $('#undoBtn').disabled = !undoStack.length; }
@@ -2375,7 +2616,7 @@ function buildFilterGrid() {
 }
 function buildFrameGrid() {
   const G = geom(S.layout), keep = S.frame, bw = 120, bh = 150, sc = Math.min(bw / G.W, bh / G.H), d = 1.5;
-  const alts = LAYOUTS.filter(l => l.shots === LAY[S.layout].shots);
+  const alts = LAYOUTS.filter(l => !l.hidden && l.shots === LAY[S.layout].shots);
   $('#altLayouts').innerHTML = alts.length > 1 ? `<h4>Arrange the photos</h4><div class="grid" style="margin-bottom:6px">${alts.map(l => `<button class="opt" data-alt="${l.id}">${layoutSVG(l.id, '#FFD3E4', '#E94B8A').replace('<svg', '<svg style="height:70px;width:auto;max-width:100%"')}${l.name}</button>`).join('')}</div>` : '';
   $('#frameGrid').innerHTML = FRAMES.map(f => `<button class="opt" data-frame="${f.id}"><canvas width="${Math.round(G.W * sc * d)}" height="${Math.round(G.H * sc * d)}" style="width:${Math.round(G.W * sc)}px;height:${Math.round(G.H * sc)}px"></canvas>${f.name}</button>`).join('');
   $$('#frameGrid canvas').forEach(c => { S.frame = c.parentNode.dataset.frame; const x = c.getContext('2d'); x.scale(sc * d, sc * d); render(x, G, { q: .22 }); });
@@ -2425,11 +2666,19 @@ const PRESETS = [
   { id: 'gingham', name: 'Gingham duo', layout: 'strip2', d: { filter: 'none', frame: 'gingham', bg: 'paper', compact: true, backdrop: 'denim' } },
   { id: 'starframe', name: 'Star frame', layout: 'single', d: { filter: 'vintage', frame: 'stars', bg: 'paper', compact: false, backdrop: 'cordstars' } },
   { id: 'inked', name: 'Hand-inked', layout: 'classic4', d: { filter: 'none', frame: 'sketch', bg: 'white', compact: true, backdrop: 'pinkstripe' } },
+  // reference templates, kept as they are (no words added; guests can add their own in Words)
+  { id: 'loveyou', name: 'Love you', layout: 'photo1', d: { filter: 'classic', frame: 'blackedge', bg: 'white', backdrop: 'loveyou', seal: true, brand: false, showDate: false } },
+  { id: 'laceheart', name: 'Lace heart', layout: 'heart1', d: { filter: 'classic', frame: 'heartlace', bg: 'white', backdrop: 'redpaper', brand: false, showDate: false } },
+  { id: 'doily', name: 'Doily on dots', layout: 'photo1', d: { filter: 'vintage', frame: 'lace', bg: 'paper', backdrop: 'polkabrown', brand: false, showDate: false } },
+  { id: 'lacedots', name: 'Lace & dots', layout: 'strip2', d: { filter: 'noir', frame: 'flush', bg: 'ink', compact: true, backdrop: 'lacesplit', clip: 'heart', brand: false, showDate: false } },
+  { id: 'ornate', name: 'Ornate lace', layout: 'lace1', d: { filter: 'none', frame: 'ornate', bg: 'paper', backdrop: 'leather', brand: false, showDate: false } },
+  { id: 'starcards', name: 'Star cards', layout: 'strip3', d: { filter: 'vintage', frame: 'starcards', bg: 'paper', compact: true, backdrop: 'olive', brand: false, showDate: false } },
+  { id: 'linen', name: 'Linen & gold stars', layout: 'strip2', d: { filter: 'none', frame: 'linencard', bg: 'linen', compact: true, backdrop: 'pinkred', gstars: true, brand: false, showDate: false } },
   { id: 'bordeaux', name: 'Bordeaux lace', layout: 'classic4', d: { filter: 'vintage', frame: 'lace', bg: 'paper', compact: true, backdrop: 'bordeaux' } },
 ];
 const PRESET = Object.fromEntries(PRESETS.map(p => [p.id, p]));
 function applyPreset(p, withLayout = true) {
-  Object.assign(S, { frame: 'clean', bg: 'paper', compact: false, backdrop: 'torn', tape: false, pin: false, capStyle: 'serif', caption: '', brand: true, showDate: true, camStamp: false, stickers: [], strokes: [], sel: null }, p.d, { preset: p.id });
+  Object.assign(S, { frame: 'clean', bg: 'paper', compact: false, backdrop: 'torn', tape: false, pin: false, seal: false, clip: '', gstars: false, capStyle: 'serif', caption: '', brand: true, showDate: true, camStamp: false, stickers: [], strokes: [], sel: null }, p.d, { preset: p.id });
   if (withLayout) S.layout = p.layout;
   if (p.pack) PACKS[p.pack].run(geom(S.layout));
 }
