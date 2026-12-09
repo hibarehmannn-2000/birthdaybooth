@@ -939,7 +939,7 @@ const LAYOUTS = [
   { id: 'grid4', name: 'Square quad', shots: 4 },
   { id: 'ace', name: 'Ace of hearts', shots: 1 },
   // shapes used only by favourite templates (not listed in the Layouts picker)
-  { id: 'photo1', name: 'Photo card', shots: 1, hidden: true }, { id: 'heart1', name: 'Heart', shots: 1, hidden: true }, { id: 'lace1', name: 'Lace card', shots: 1, hidden: true },
+  { id: 'photo1', name: 'Photo card', shots: 1, hidden: true }, { id: 'land1', name: 'Landscape card', shots: 1, hidden: true }, { id: 'post2', name: 'Postcard', shots: 2, hidden: true }, { id: 'heart1', name: 'Heart', shots: 1, hidden: true }, { id: 'lace1', name: 'Lace card', shots: 1, hidden: true },
 ];
 const LAY = Object.fromEntries(LAYOUTS.map(l => [l.id, l]));
 function geom(id) {
@@ -953,6 +953,8 @@ function geom(id) {
   switch (id) {
     case 'strip3': return strip(3);
     case 'strip2': return strip(2);
+    case 'land1': return { W: 1500, H: 1120, slots: [{ x: 110, y: 110, w: 1280, h: 880 }], text: { x: 110, y: 1010, w: 1280, h: 70 } };
+    case 'post2': return { W: 1300, H: 1900, slots: [{ x: 250, y: 200, w: 960, h: 740 }, { x: 250, y: 940, w: 960, h: 740 }], text: { x: 250, y: 1700, w: 960, h: 150 }, gap: 0 };
     case 'photo1': return { W: 1240, H: 1520, slots: [{ x: 80, y: 80, w: 1080, h: 1340 }], text: { x: 80, y: 1430, w: 1080, h: 70 } };
     case 'heart1': return { W: 1260, H: 1200, slots: [{ x: 100, y: 95, w: 1060, h: 980 }], text: null, ace: true, heartOnly: true };
     case 'lace1': return { W: 1300, H: 1880, slots: [{ x: 150, y: 330, w: 1000, h: 1220 }], text: { x: 150, y: 1600, w: 1000, h: 200 } };
@@ -1101,7 +1103,7 @@ const FRAMES = [
   { id: 'scallop', name: 'Scalloped' }, { id: 'ticket', name: 'Ticket stub' }, { id: 'glam', name: 'Rose gold' }, { id: 'stitch', name: 'Stitched' },
   { id: 'flush', name: 'Booth flush' }, { id: 'lace', name: 'Lace' },
   { id: 'stamp', name: 'Postage stamp' }, { id: 'gingham', name: 'Gingham' }, { id: 'stars', name: 'Star border' }, { id: 'sketch', name: 'Hand-inked' },
-  { id: 'blackedge', name: 'Film card' }, { id: 'ornate', name: 'Ornate lace' }, { id: 'starcards', name: 'Star cards' }, { id: 'linencard', name: 'Linen card' }, { id: 'heartlace', name: 'Lace heart' },
+  { id: 'bare', name: 'Just photos' }, { id: 'postcard', name: 'Postcard' }, { id: 'blackedge', name: 'Film card' }, { id: 'ornate', name: 'Ornate lace' }, { id: 'starcards', name: 'Star cards' }, { id: 'linencard', name: 'Linen card' }, { id: 'heartlace', name: 'Lace heart' },
 ];
 function rr(c, x, y, w, h, r) {
   r = Math.max(0, Math.min(r, w / 2, h / 2)); c.beginPath();
@@ -1220,7 +1222,7 @@ const BACKDROPS = [
   { id: 'corduroy', name: 'Maroon corduroy', g: 'print' }, { id: 'cordstars', name: 'Corduroy & stars', g: 'print' }, { id: 'pinstripe', name: 'Dark pinstripe', g: 'print' },
   { id: 'denim', name: 'Starry denim', g: 'print' }, { id: 'pinkstripe', name: 'Pink stripe & stars', g: 'print' },
   { id: 'loveyou', name: 'Love you script', g: 'print' }, { id: 'redpaper', name: 'Folded red paper', g: 'print' }, { id: 'polkabrown', name: 'Cocoa polka', g: 'print' },
-  { id: 'lacesplit', name: 'Lace & dots', g: 'print' }, { id: 'leather', name: 'Maroon leather', g: 'print' }, { id: 'olive', name: 'Olive canvas', g: 'print' }, { id: 'pinkred', name: 'Pink & red stripe', g: 'print' },
+  { id: 'lacesplit', name: 'Lace & dots', g: 'print' }, { id: 'leather', name: 'Maroon leather', g: 'print' }, { id: 'olive', name: 'Olive canvas', g: 'print' }, { id: 'pinkred', name: 'Pink & red stripe', g: 'print' }, { id: 'lacecord', name: 'Lace on corduroy', g: 'print' }, { id: 'plaidstars', name: 'Plaid & stars', g: 'print' }, { id: 'brownstars', name: 'Starry brown linen', g: 'print' },
 ];
 function grain(c, W, H, a = .06, seed = 9, dens = 900) { const R = seeded(seed); for (let i = 0; i < W * H / dens; i++) { c.fillStyle = R() < .5 ? `rgba(255,255,255,${a * 1.6})` : `rgba(50,15,25,${a})`; c.fillRect(R() * W, R() * H, 1 + R() * 2, 1 + R() * 2); } }
 function blotches(c, W, H, n, cols, seed) { const R = seeded(seed), u = Math.min(W, H) / 100; for (let i = 0; i < n; i++) { const x = R() * W, y = R() * H, r = u * (10 + R() * 30), g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, cols[i % cols.length]); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(x - r, y - r, 2 * r, 2 * r); } }
@@ -1334,7 +1336,7 @@ function drawBackdropType(c, W, H, type) {
       weave(c, W, H, u, .06, 331); fibres(c, W, H, W * H / (u * u * 8), 'rgba(120,95,80,.12)', 332); grain(c, W, H, .05, 333, 450); break;
     case 'gingham': c.fillStyle = '#F2EBE1'; c.fillRect(0, 0, W, H); c.fillStyle = 'rgba(122,30,37,.42)'; { const p = u * 6.4; let i = 0; for (let x = (W / 2) % p - p; x < W + p; x += p) wobbleBand(c, x, p / 2, H, u * .1, 340 + i++); for (let y = (H / 2) % p - p; y < H + p; y += p) wobbleBand(c, y, p / 2, W, u * .1, 360 + i++, false); }
       weave(c, W, H, u, .05, 341); grain(c, W, H, .05, 342, 500); break;
-    case 'polkaink': polka(c, W, H, u, '#ECE5DA', '#1F1A1B', u * 10.5, u * 1.05, 350); fibres(c, W, H, W * H / (u * u * 12), 'rgba(140,110,100,.1)', 351); grain(c, W, H, .045, 352, 550); break;
+    case 'polkaink': polka(c, W, H, u, '#ECE5DA', '#1F1A1B', u * 10.5, u * 1.3, 350); fibres(c, W, H, W * H / (u * u * 12), 'rgba(140,110,100,.1)', 351); grain(c, W, H, .045, 352, 550); break;
     case 'polkamaroon': polka(c, W, H, u, '#4A1D1F', '#F1E6D6', u * 10, u * 1.55, 355); grain(c, W, H, .07, 356, 420); break;
     case 'polkablush': polka(c, W, H, u, '#EBC6CB', '#7A1E25', u * 9, u * 1.1, 357); grain(c, W, H, .045, 358, 550); break;
     case 'split': c.fillStyle = '#E6E0D8'; c.fillRect(0, 0, W, H);
@@ -1360,19 +1362,22 @@ function drawBackdropType(c, W, H, type) {
       const fold = (x0, y0, x1, y1) => { c.lineWidth = u * .5; c.strokeStyle = 'rgba(30,5,5,.18)'; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); c.lineWidth = u * .25; c.strokeStyle = 'rgba(255,200,190,.1)'; c.beginPath(); c.moveTo(x0 + u * .4, y0 + u * .4); c.lineTo(x1 + u * .4, y1 + u * .4); c.stroke(); };
       fold(W * .5, 0, W * .5, H); fold(0, H * .34, W, H * .34); fold(0, H * .68, W, H * .68); break; }
     case 'polkabrown': polka(c, W, H, u, '#4B2F28', '#E8DFD0', u * 13, u * 2.7, 455); weave(c, W, H, u, .05, 456); grain(c, W, H, .06, 457, 420); break;
-    case 'lacesplit': { polka(c, W, H, u, '#1C1617', '#EFEAE2', u * 5.6, u * .6, 460); grain(c, W, H, .05, 461, 450);
-      const R = seeded(462), edge = y => W * .42 + Math.sin(y / (u * 9)) * u * 2.4 + (R() - .5) * u * .6, pts = [];
-      for (let y = -u * 2; y <= H + u * 2; y += u * 1.5) pts.push([edge(y), y]);
-      c.save(); c.beginPath(); c.moveTo(0, -10); pts.forEach(p => c.lineTo(p[0], p[1])); c.lineTo(0, H + 10); c.closePath(); c.clip();
-      c.fillStyle = '#EEE7D8'; c.fillRect(0, 0, W, H);
-      c.fillStyle = '#1C1617'; for (let y = 0; y < H; y += u * 1.15) for (let x = ((y / (u * 1.15)) % 2) * u * .57; x < W * .5; x += u * 1.15) { c.beginPath(); c.ellipse(x, y, u * .36, u * .3, 0, 0, TAU); c.fill(); } // net
-      const leaf = (x, y, L, a) => { c.save(); c.translate(x, y); c.rotate(a); c.beginPath(); c.moveTo(0, 0); c.bezierCurveTo(L * .3, -L * .32, L * .75, -L * .26, L, 0); c.bezierCurveTo(L * .75, L * .26, L * .3, L * .32, 0, 0); c.fillStyle = '#EEE7D8'; c.fill();
-        c.strokeStyle = 'rgba(28,22,23,.55)'; c.lineWidth = u * .18; c.beginPath(); c.moveTo(L * .08, 0); c.lineTo(L * .92, 0); for (let k = 1; k < 6; k++) { const t = k / 6 * L; c.moveTo(t, 0); c.lineTo(t + L * .1, -L * .14); c.moveTo(t, 0); c.lineTo(t + L * .1, L * .14); } c.stroke();
-        c.fillStyle = '#1C1617'; for (let k = 1; k < 7; k++) { const t = k / 7 * L; c.beginPath(); c.arc(t, -L * .19 * Math.sin(Math.PI * k / 7), u * .22, 0, TAU); c.arc(t, L * .19 * Math.sin(Math.PI * k / 7), u * .22, 0, TAU); c.fill(); } c.restore(); };
-      for (let y = -u * 6; y < H + u * 10; y += u * 15) { const cx = W * (.1 + R() * .18), cy = y + R() * u * 5; for (let k = 0; k < 5; k++) leaf(cx, cy, u * (9 + R() * 6), -2.4 + k * .9 + (R() - .5) * .3); c.fillStyle = '#EEE7D8'; c.beginPath(); c.arc(cx, cy, u * 1.6, 0, TAU); c.fill(); }
-      c.restore();
-      c.fillStyle = '#EEE7D8'; for (let i = 0; i < pts.length - 1; i += 1) { const [x, y] = pts[i]; c.beginPath(); c.arc(x, y, u * .75, 0, TAU); c.fill(); c.fillStyle = '#1C1617'; c.beginPath(); c.arc(x - u * .1, y, u * .25, 0, TAU); c.fill(); c.fillStyle = '#EEE7D8'; }
-      grain(c, W, H, .03, 463, 700); break; }
+    case 'lacesplit': polka(c, W, H, u, '#1C1617', '#EFEAE2', u * 5.6, u * .6, 460); grain(c, W, H, .05, 461, 450); lacePanel(c, W, H, u, .44, 462); break;
+    case 'lacecord': corduroyBase(c, W, H, u); lacePanel(c, W, H, u, .36, 465); break;
+    case 'plaidstars': { // tartan above, dark brown with hand-drawn stars below, a cinema ticket and two buttons
+      const split = H * .47; c.save(); c.beginPath(); c.rect(0, 0, W, split); c.clip();
+      c.fillStyle = '#8C7A5E'; c.fillRect(0, 0, W, split);
+      const bands = [[u * 1.2, 'rgba(70,45,25,.55)'], [u * .45, 'rgba(150,60,40,.55)'], [u * 2.4, 'rgba(95,90,55,.4)'], [u * .35, 'rgba(230,215,180,.5)'], [u * 1.6, 'rgba(60,35,20,.45)']], P = u * 11;
+      for (let x0 = 0; x0 < W + P; x0 += P) { let x = x0; for (const [bw, col] of bands) { c.fillStyle = col; c.fillRect(x, 0, bw, split); x += bw + u * .9; } }
+      for (let y0 = 0; y0 < split + P; y0 += P) { let y = y0; for (const [bw, col] of bands) { c.fillStyle = col; c.fillRect(0, y, W, bw); y += bw + u * .9; } }
+      weave(c, W, split, u, .07, 490); grain(c, W, split, .05, 491, 420); c.restore();
+      c.fillStyle = '#3A2519'; c.fillRect(0, split, W, H - split); weave(c, W, H, u, .04, 492);
+      { const R = seeded(493); c.strokeStyle = '#E2D3AE'; c.lineWidth = u * .28; c.lineJoin = 'round'; for (let i = 0; i < 40; i++) { const x = R() * W, y = split + u * 3 + R() * (H - split - u * 4), r = u * (1.3 + R() * .6), a0 = R() * 6.3; c.beginPath(); for (let k = 0; k <= 5; k++) { const a = a0 + k * 4 * Math.PI / 5; c[k ? 'lineTo' : 'moveTo'](x + Math.cos(a) * r, y + Math.sin(a) * r); } c.stroke(); } }
+      grain(c, W, H, .05, 494, 450);
+      drawTicket(c, W * .17, H * .1, u * 15, -.22); drawButton(c, W * .86, H * .13, u * 4.6, '#4A3A30', 0); drawButton(c, W * .17, H * .86, u * 5.4, '#CDBFA4', 1); break; }
+    case 'brownstars': { c.fillStyle = '#3B2D26'; c.fillRect(0, 0, W, H); weave(c, W, H, u, .1, 500); grain(c, W, H, .06, 501, 420);
+      const R = seeded(502), pts = []; for (let t = 0; t < 900 && pts.length < 34; t++) { const x = R() * W, y = R() * H; if (pts.some(p => Math.hypot(p[0] - x, p[1] - y) < u * 7)) continue; pts.push([x, y]); }
+      pts.forEach(([x, y], i) => { c.fillStyle = R() < .42 ? '#9EC3EE' : '#CFCBC4'; star5(c, x, y, u * (2.1 + R() * .7), (R() - .5) * 1.2, 0, R); }); break; }
     case 'leather': { c.fillStyle = '#5B201D'; c.fillRect(0, 0, W, H); blotches(c, W, H, 90, ['rgba(140,60,50,.12)', 'rgba(20,0,0,.16)'], 470);
       const R = seeded(471); c.lineCap = 'round';
       for (let i = 0; i < W * H / (u * u * 3); i++) { let x = R() * W, y = R() * H; c.strokeStyle = R() < .7 ? 'rgba(25,5,5,.28)' : 'rgba(180,110,100,.12)'; c.lineWidth = u * (.06 + R() * .1); c.beginPath(); c.moveTo(x, y); for (let k = 0; k < 3; k++) { x += (R() - .5) * u * 3; y += (R() - .5) * u * 1.4; c.lineTo(x, y); } c.stroke(); }
@@ -1421,6 +1426,49 @@ function drawGoldStar(c, x, y, r, rot) { // embroidered gold star patch
   c.save(); c.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr2 = i % 2 ? r * .47 : r; c[i ? 'lineTo' : 'moveTo'](Math.cos(a) * rr2, Math.sin(a) * rr2); } c.closePath(); c.clip();
   c.lineWidth = r * .03; for (let k = -r * 1.2; k < r * 1.2; k += r * .07) { c.strokeStyle = R() < .5 ? 'rgba(255,240,190,.35)' : 'rgba(110,80,20,.3)'; c.beginPath(); c.moveTo(k, -r); c.lineTo(k + r * .5, r); c.stroke(); }
   c.restore(); c.restore();
+}
+function lacePanel(c, W, H, u, frac, seed) { // floral lace laid over the left side; its net shows what's underneath
+  const R = seeded(seed), lc = mk(W, H), x = lc.getContext('2d'), cream = '#EEE7D8', line = 'rgba(70,55,45,.55)';
+  const edgeX = y => W * frac + Math.sin(y / (u * 8)) * u * 2.2 + Math.sin(y / (u * 2.3)) * u * .7;
+  x.beginPath(); x.moveTo(-5, -5); for (let y = -5; y <= H + 5; y += u) x.lineTo(edgeX(y), y); x.lineTo(-5, H + 5); x.closePath(); x.fillStyle = cream; x.fill();
+  x.globalCompositeOperation = 'destination-out'; // the net
+  const g = u * 1.05; for (let y = 0, r = 0; y < H + g; y += g * .86, r++) for (let xx = (r % 2) * g / 2; xx < W * frac + u * 4; xx += g) { x.beginPath(); x.arc(xx, y, g * .36, 0, TAU); x.fill(); }
+  x.globalCompositeOperation = 'source-over';
+  const petal = (cx, cy, L, a, wd) => { x.save(); x.translate(cx, cy); x.rotate(a); x.beginPath(); x.moveTo(0, 0); x.bezierCurveTo(L * .2, -L * wd, L * .8, -L * wd, L, 0); x.bezierCurveTo(L * .8, L * wd, L * .2, L * wd, 0, 0); x.fillStyle = cream; x.fill(); x.strokeStyle = line; x.lineWidth = u * .16; x.stroke();
+    x.beginPath(); x.moveTo(L * .12, 0); x.lineTo(L * .85, 0); x.strokeStyle = 'rgba(70,55,45,.3)'; x.lineWidth = u * .1; x.stroke(); x.restore(); };
+  const motif = (cx, cy, s) => { const n = 5 + Math.floor(R() * 2), a0 = R() * 6.3; for (let k = 0; k < n; k++) petal(cx, cy, s * (.8 + R() * .4), a0 + k * TAU / n, .3); x.beginPath(); x.arc(cx, cy, s * .2, 0, TAU); x.fillStyle = cream; x.fill(); x.strokeStyle = line; x.lineWidth = u * .16; x.stroke();
+    for (let k = 0; k < 3; k++) { const a = a0 + R() * 6.3; petal(cx + Math.cos(a) * s * 1.3, cy + Math.sin(a) * s * 1.3, s * .9, a + (R() - .5), .22); } };
+  for (let y = -u * 5; y < H + u * 8; y += u * 14) { motif(W * frac * (.25 + R() * .35), y + R() * u * 4, u * (6 + R() * 2.5)); if (R() < .7) motif(W * frac * (.75 + R() * .15), y + u * 7 + R() * u * 3, u * (3.5 + R() * 1.5)); }
+  for (let y = 0; y < H; y += u * 2.2) { const ex = edgeX(y); x.beginPath(); x.arc(ex, y, u * .9, 0, TAU); x.fillStyle = cream; x.fill(); x.strokeStyle = line; x.lineWidth = u * .12; x.stroke(); } // picot edge
+  c.save(); c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = u * 1.2; c.shadowOffsetX = u * .3; c.drawImage(lc, 0, 0); c.restore();
+}
+function drawTicket(c, x, y, w, rot) { // CINEMA admit-one stub
+  const h = w * .52; c.save(); c.translate(x, y); c.rotate(rot); c.shadowColor = 'rgba(0,0,0,.4)'; c.shadowBlur = w * .05; c.shadowOffsetY = w * .02;
+  c.fillStyle = '#EFE3CB'; c.beginPath(); c.rect(-w / 2, -h / 2, w, h); c.fill(); c.shadowColor = 'transparent';
+  c.strokeStyle = '#A8332B'; c.lineWidth = w * .02; c.strokeRect(-w * .42, -h * .36, w * .84, h * .72);
+  c.fillStyle = '#A8332B'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `700 ${w * .2}px "Courier Prime", Georgia, serif`; c.fillText('CINEMA', 0, -h * .1);
+  c.font = `700 ${w * .07}px Poppins, sans-serif`; c.fillText('ADMIT ONE', 0, h * .24); for (let k = -2; k <= 2; k++) { c.beginPath(); star5(c, k * w * .08, h * .09, w * .025, 0); }
+  c.save(); c.rotate(Math.PI / 2); c.font = `600 ${w * .06}px "Courier Prime", monospace`; c.fillText('4672698', 0, -w * .46); c.rotate(Math.PI); c.fillText('4672698', 0, -w * .46); c.restore();
+  c.restore();
+}
+function drawButton(c, x, y, r, col, holes) { // sewing button
+  c.save(); c.translate(x, y); c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = r * .3; c.shadowOffsetY = r * .12;
+  const g = c.createRadialGradient(-r * .3, -r * .3, r * .1, 0, 0, r); g.addColorStop(0, holes ? '#EDE3CF' : '#6A5648'); g.addColorStop(1, col);
+  c.fillStyle = g; c.beginPath(); c.arc(0, 0, r, 0, TAU); c.fill(); c.shadowColor = 'transparent';
+  c.strokeStyle = 'rgba(0,0,0,.25)'; c.lineWidth = r * .08; c.beginPath(); c.arc(0, 0, r * .72, 0, TAU); c.stroke();
+  c.fillStyle = 'rgba(30,20,15,.75)'; for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { c.beginPath(); c.arc(a * r * .2, b * r * .2, r * .1, 0, TAU); c.fill(); }
+  if (holes) { c.strokeStyle = '#8A7A66'; c.lineWidth = r * .07; c.beginPath(); c.moveTo(-r * .2, -r * .2); c.lineTo(r * .2, r * .2); c.moveTo(r * .2, -r * .2); c.lineTo(-r * .2, r * .2); c.stroke(); }
+  c.restore();
+}
+function drawBulldog(c, x, y, w, rot) { // black bulldog clip
+  c.save(); c.translate(x, y); c.rotate(rot); c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = w * .06; c.shadowOffsetY = w * .03;
+  const g = c.createLinearGradient(0, -w * .25, 0, w * .2); g.addColorStop(0, '#5A4A44'); g.addColorStop(1, '#231A18');
+  c.fillStyle = g; rr(c, -w / 2, -w * .05, w, w * .24, w * .04); c.fill(); c.shadowColor = 'transparent';
+  c.fillStyle = '#3A2D29'; rr(c, -w * .1, -w * .34, w * .2, w * .32, w * .05); c.fill();
+  c.strokeStyle = 'rgba(255,255,255,.25)'; c.lineWidth = w * .012; c.beginPath(); c.moveTo(-w * .46, -w * .02); c.lineTo(w * .46, -w * .02); c.stroke();
+  c.fillStyle = 'rgba(230,220,200,.6)'; c.font = `600 ${w * .05}px Poppins, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('BULLDOG CLIP', 0, w * .08);
+  c.fillStyle = '#9A8F88'; c.beginPath(); c.arc(0, -w * .27, w * .03, 0, TAU); c.fill();
+  c.restore();
 }
 function drawTape(c, x, y, w, rot, kind) { // washi tape in blush (or crinkled silver)
   const h = w * .32, R = seeded(5); c.save(); c.translate(x, y); c.rotate(rot);
@@ -1605,12 +1653,12 @@ function stickerImg(type) {
 const S = {
   layout: store.get('layout', 'classic4'), photos: [], filter: 'none', frame: 'party', bg: 'paper',
   caption: '', capStyle: 'serif', brand: true, showDate: true, camStamp: false,
-  stickers: [], strokes: [], sel: null, retake: null, compact: false, backdrop: 'torn', preset: 'hibas', format: 'post', tape: false, pin: false, seal: false, clip: '', gstars: false,
+  stickers: [], strokes: [], sel: null, retake: null, compact: false, backdrop: 'torn', preset: 'hibas', format: 'post', tape: false, pin: false, seal: false, clip: '', gstars: false, tilt: 0, shiftX: 0,
 };
 if (!LAY[S.layout]) S.layout = 'classic4';
 let photoSeq = 0, stickerSeq = 0;
 function resetDesign() {
-  Object.assign(S, { photos: [], filter: S.tone || 'none', frame: 'party', bg: 'paper', caption: '', capStyle: 'serif', brand: true, showDate: true, camStamp: false, stickers: [], strokes: [], sel: null, retake: null, compact: false, backdrop: 'torn', preset: 'hibas', format: 'post', tape: false, pin: false, seal: false, clip: '', gstars: false, galId: null, galSig: '', galSaving: false });
+  Object.assign(S, { photos: [], filter: S.tone || 'none', frame: 'party', bg: 'paper', caption: '', capStyle: 'serif', brand: true, showDate: true, camStamp: false, stickers: [], strokes: [], sel: null, retake: null, compact: false, backdrop: 'torn', preset: 'hibas', format: 'post', tape: false, pin: false, seal: false, clip: '', gstars: false, tilt: 0, shiftX: 0, galId: null, galSig: '', galSaving: false });
   procCache.clear();
 }
 
@@ -1814,6 +1862,24 @@ function render(c, G, o = {}) {
     sprockets(c, 0, 80, W, true, u, col); sprockets(c, 0, H - 80, W, true, u, col);
   }
   const q = o.q || 1;
+  if (fr === 'bare' && !G.ace) { // photos only, the backdrop shows between them
+    c.clearRect(0, 0, W, H); G.slots.forEach((s, i) => { const img = processed(i, s.w * q, s.h * q); if (img) c.drawImage(img, s.x, s.y, s.w, s.h); else { c.fillStyle = '#D9CFC3'; c.fillRect(s.x, s.y, s.w, s.h); } c.strokeStyle = 'rgba(0,0,0,.25)'; c.lineWidth = u * .2; c.strokeRect(s.x, s.y, s.w, s.h); });
+    c.restore(); return;
+  }
+  if (fr === 'postcard' && !G.ace) { // vintage postcard: stamp box, POST CARD down the side, printer's line upside down
+    G.slots.forEach((s, i) => { const img = processed(i, s.w * q, s.h * q); if (img) c.drawImage(img, s.x, s.y, s.w, s.h); else { c.fillStyle = '#D9CFC3'; c.fillRect(s.x, s.y, s.w, s.h); } });
+    const red = '#B23A2E', s0 = G.slots[0], last = G.slots[G.slots.length - 1];
+    c.strokeStyle = red; c.lineWidth = u * .35; c.setLineDash([u * .9, u * .55]); c.strokeRect(u * 3, u * 3.4, s0.x - u * 5.5, u * 15); c.setLineDash([]);
+    c.lineWidth = u * .2; c.strokeRect(u * 3.8, u * 4.2, s0.x - u * 7.1, u * 13.4);
+    c.save(); c.translate(u * 3 + (s0.x - u * 5.5) / 2, u * 10.9); c.rotate(-Math.PI / 2); c.fillStyle = red; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.font = `600 ${u * 1.5}px Poppins, sans-serif`; ['Place', 'Stamp Here', 'Domestic', 'One cent'].forEach((t, k) => c.fillText(t, 0, (k - 1.5) * u * 2)); c.restore();
+    c.save(); c.translate(s0.x / 2 + u * .3, (s0.y + last.y + last.h) / 2 + u * 14); c.rotate(-Math.PI / 2); c.fillStyle = red; c.font = `600 ${u * 6.6}px Poppins, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
+    if ('letterSpacing' in c) c.letterSpacing = `${u * .5}px`; c.fillText('POST CARD', 0, 0); if ('letterSpacing' in c) c.letterSpacing = '0px'; c.restore();
+    c.save(); c.translate(W / 2 + s0.x / 4, last.y + last.h + u * 5); c.rotate(Math.PI); c.fillStyle = 'rgba(60,40,30,.8)'; c.font = `400 ${u * 1.7}px "Courier Prime", Georgia, serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText("No. 26.  Hiba's Birthday Photobooth Card Co.", 0, 0); c.fillText('(Karachi)', 0, u * 2.4); c.restore();
+    c.strokeStyle = 'rgba(178,58,46,.55)'; c.lineWidth = u * .18; c.setLineDash([u * .3, u * .5]); c.beginPath(); c.moveTo(last.x + last.w + u * .8, s0.y + u * 10); c.lineTo(last.x + last.w + u * .8, last.y + last.h - u * 4); c.stroke(); c.setLineDash([]);
+    c.restore(); return;
+  }
   if (fr === 'starcards' && !G.ace) { // separate tilted cards with stamped stars, nothing behind them
     c.clearRect(0, 0, W, H); const band = u * 5.6, tilt = [-.07, .05, -.04, .06];
     G.slots.forEach((s, i) => {
@@ -1895,9 +1961,9 @@ const FORMATS = {
   print: { w: 1080, h: 1440, name: 'Print', sub: '3:4' },
 };
 function placement(F, G) { // where the strip sits on the paper, in design units
-  const lace = S.frame === 'lace', card = S.frame === 'linencard', big = G.heartOnly, fw = card ? .3 : big ? .9 : lace ? .6 : .72, fh = card ? .6 : big ? .85 : lace ? .68 : .78;
+  const lace = S.frame === 'lace', card = S.frame === 'linencard', big = G.heartOnly, wide = lace && G.W > G.H, fw = card ? .3 : big ? .9 : wide ? .64 : lace ? .6 : .72, fh = card ? .6 : big ? .85 : lace ? .68 : .78;
   const sc = Math.min(F.w * fw / G.W, F.h * fh / G.H), w = G.W * sc, h = G.H * sc;
-  return { x: (F.w - w) / 2, y: (F.h - h) / 2 - F.h * .015, w, h, sc };
+  return { x: (F.w - w) / 2 + F.w * (S.shiftX || 0), y: (F.h - h) / 2 - F.h * .015, w, h, sc };
 }
 const bdCache = { key: '', cv: null }, stCache = { key: '', cv: null };
 function backdropCanvas(fmt, k) {
@@ -1953,7 +2019,8 @@ function composeFrame(c, fmt, k, o = {}) {
     c.save(); c.shadowColor = 'rgba(40,10,20,.35)'; c.shadowBlur = F.w * .025; c.shadowOffsetY = F.w * .01; c.fillStyle = BG.linen.c; c.fillRect(cardR.x, cardR.y, cardR.w, cardR.h); c.restore();
     c.save(); c.beginPath(); c.rect(cardR.x, cardR.y, cardR.w, cardR.h); c.clip(); c.translate(cardR.x, cardR.y); drawBg(c, cardR.w, cardR.h, BG.linen); c.restore();
     c.drawImage(st, P.x, P.y, P.w, P.h);
-  } else { c.save(); c.shadowColor = 'rgba(40,10,20,.35)'; c.shadowBlur = F.w * .028; c.shadowOffsetY = F.w * .012; c.drawImage(st, P.x, P.y, P.w, P.h); c.restore(); }
+  } else { c.save(); if (S.tilt) { c.translate(P.x + P.w / 2, P.y + P.h / 2); c.rotate(S.tilt); c.translate(-P.x - P.w / 2, -P.y - P.h / 2); } c.shadowColor = 'rgba(40,10,20,.35)'; c.shadowBlur = F.w * .028; c.shadowOffsetY = F.w * .012; c.drawImage(st, P.x, P.y, P.w, P.h); c.restore(); }
+  if (S.clip === 'bulldog') drawBulldog(c, P.x + P.w * .6, P.y + F.w * .005 + (S.tilt || 0) * P.w * .1, F.w * .24, (S.tilt || 0) * .6);
   if (S.gstars && cardR) { drawGoldStar(c, cardR.x + F.w * .015, cardR.y + F.w * .02, F.w * .065, -.2); drawGoldStar(c, cardR.x + cardR.w - F.w * .02, cardR.y + cardR.h - F.w * .16, F.w * .06, .25); drawGoldStar(c, cardR.x + cardR.w - F.w * .1, cardR.y + cardR.h - F.w * .03, F.w * .055, -.1); }
   if (S.seal) drawSeal(c, P.x + P.w / 2, P.y + P.h * .005, F.w * .1);
   if (S.clip === 'heart') drawHeartClip(c, P.x + P.w * .78, P.y + F.w * .02, F.w * .1);
@@ -2500,7 +2567,7 @@ function renderShots() {
 }
 
 /* ---------- editor ---------- */
-const DKEYS = ['layout', 'filter', 'frame', 'bg', 'caption', 'capStyle', 'brand', 'showDate', 'camStamp', 'stickers', 'strokes', 'compact', 'backdrop', 'preset', 'format', 'tape', 'pin', 'seal', 'clip', 'gstars'];
+const DKEYS = ['layout', 'filter', 'frame', 'bg', 'caption', 'capStyle', 'brand', 'showDate', 'camStamp', 'stickers', 'strokes', 'compact', 'backdrop', 'preset', 'format', 'tape', 'pin', 'seal', 'clip', 'gstars', 'tilt', 'shiftX'];
 let undoStack = [], curTab = 'fav';
 const snap = () => JSON.stringify(DKEYS.reduce((o, k) => (o[k] = S[k], o), {}));
 function pushUndo() { const s = snap(); if (undoStack[undoStack.length - 1] !== s) { undoStack.push(s); if (undoStack.length > 50) undoStack.shift(); } $('#undoBtn').disabled = !undoStack.length; }
@@ -2689,11 +2756,16 @@ const PRESETS = [
   { id: 'ornate', name: 'Ornate lace', layout: 'lace1', d: { filter: 'none', frame: 'ornate', bg: 'paper', backdrop: 'leather', brand: false, showDate: false } },
   { id: 'starcards', name: 'Star cards', layout: 'strip3', d: { filter: 'vintage', frame: 'starcards', bg: 'paper', compact: true, backdrop: 'olive', brand: false, showDate: false } },
   { id: 'linen', name: 'Linen & gold stars', layout: 'strip2', d: { filter: 'none', frame: 'linencard', bg: 'linen', compact: true, backdrop: 'pinkred', gstars: true, brand: false, showDate: false } },
+  { id: 'sepialace', name: 'Sepia on lace', layout: 'strip2', d: { filter: 'vintage', frame: 'bare', bg: 'paper', compact: true, backdrop: 'lacesplit', brand: false, showDate: false } },
+  { id: 'lacecord', name: 'Lace & corduroy', layout: 'classic4', d: { filter: 'classic', frame: 'bare', bg: 'paper', compact: true, backdrop: 'lacecord', shiftX: .12, brand: false, showDate: false } },
+  { id: 'postcard', name: 'Postcard', layout: 'post2', d: { filter: 'vintage', frame: 'postcard', bg: 'oat', backdrop: 'plaidstars', tilt: -.05, clip: 'bulldog', brand: false, showDate: false } },
+  { id: 'brownstars', name: 'Starry linen', layout: 'classic4', d: { filter: 'classic', frame: 'flush', bg: 'white', compact: true, backdrop: 'brownstars', brand: false, showDate: false } },
+  { id: 'dotlace', name: 'Lace on dots', layout: 'land1', d: { filter: 'vintage', frame: 'lace', bg: 'paper', backdrop: 'polkaink', brand: false, showDate: false } },
   { id: 'bordeaux', name: 'Bordeaux lace', layout: 'classic4', d: { filter: 'vintage', frame: 'lace', bg: 'paper', compact: true, backdrop: 'bordeaux' } },
 ];
 const PRESET = Object.fromEntries(PRESETS.map(p => [p.id, p]));
 function applyPreset(p, withLayout = true) {
-  Object.assign(S, { frame: 'clean', bg: 'paper', compact: false, backdrop: 'torn', tape: false, pin: false, seal: false, clip: '', gstars: false, capStyle: 'serif', caption: '', brand: true, showDate: true, camStamp: false, stickers: [], strokes: [], sel: null }, p.d, { preset: p.id });
+  Object.assign(S, { frame: 'clean', bg: 'paper', compact: false, backdrop: 'torn', tape: false, pin: false, seal: false, clip: '', gstars: false, tilt: 0, shiftX: 0, capStyle: 'serif', caption: '', brand: true, showDate: true, camStamp: false, stickers: [], strokes: [], sel: null }, p.d, { preset: p.id });
   if (withLayout) S.layout = p.layout;
   if (p.pack) PACKS[p.pack].run(geom(S.layout));
 }
