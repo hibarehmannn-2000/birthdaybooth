@@ -699,6 +699,14 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.1;stro
 .gal-save span{width:100%;text-align:center;font:italic 400 22px/1 var(--serif);color:var(--rust)}
 .gal-save .btn{min-height:48px;font-size:15px;padding:0 20px}
 .gal-save .btn[disabled]{opacity:.55}
+.gal-save .btn em{font-style:normal}
+.gal-save .btn[hidden]{display:none}
+#galGrid button{position:relative}
+#galGrid.selecting button img{transition:transform .15s,opacity .15s}
+#galGrid.selecting button:not(.picked) img{opacity:.6}
+#galGrid.selecting button::after{content:"";position:absolute;top:8px;right:8px;width:30px;height:30px;border-radius:50%;border:2.5px solid #fff;background:rgba(46,26,31,.35);box-shadow:0 2px 6px rgba(0,0,0,.3)}
+#galGrid.selecting button.picked::after{background:var(--rust) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7'/%3E%3C/svg%3E") center/18px no-repeat}
+#galGrid.selecting button.picked img{transform:scale(.95)}
 </style>
 <section id="gallery" class="screen" aria-label="Party gallery">
   <div class="bar">
@@ -708,7 +716,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.1;stro
   </div>
   <div class="gal-main">
     <p class="gal-priv">THESE LIVE ONLY ON THIS DEVICE · NOTHING IS UPLOADED</p>
-    <div class="gal-save" id="galSave" hidden><span id="galTotal"></span><button class="btn light" data-act="saveZip" id="saveZip"><svg class="i"><use href="#i-down"/></svg>Save all · ZIP</button><button class="btn" data-act="savePdf" id="savePdf"><svg class="i"><use href="#i-down"/></svg>Save all · PDF</button></div>
+    <div class="gal-save" id="galSave" hidden><span id="galTotal"></span><button class="btn light" data-act="galSelect" id="galSelBtn"><svg class="i"><use href="#i-check"/></svg>Select</button><button class="btn light" data-act="galSelAll" id="galSelAll" hidden>Select all</button><button class="btn light" data-act="saveZip" id="saveZip"><svg class="i"><use href="#i-down"/></svg><em>Save all · ZIP</em></button><button class="btn" data-act="savePdf" id="savePdf"><svg class="i"><use href="#i-down"/></svg><em>Save all · PDF</em></button></div>
     <div class="gal-grid" id="galGrid"></div>
   </div>
 </section>
@@ -2221,6 +2229,7 @@ const fontsReady = (async () => {
 let screen = 'welcome', lastAct = Date.now();
 const enter = {};
 function go(id) {
+  if (screen === 'again' && id !== 'again') stopConfetti(); // confetti belongs to the wrap-up screen only
   screen = id;
   $$('.screen').forEach(s => s.classList.toggle('on', s.id === id));
   lastAct = Date.now();
@@ -2829,7 +2838,7 @@ enter.welcome = () => { fitWelcome(); refreshWelcome(); pencilAll($('#welcome'))
 enter.gallery = async () => {
   galUrls.forEach(u => URL.revokeObjectURL(u)); galUrls = [];
   galRecs = await DB.all();
-  $('#galSave').hidden = !galRecs.length; $('#galTotal').textContent = `${galRecs.length} ${galRecs.length === 1 ? 'strip' : 'strips'} tonight`;
+  $('#galSave').hidden = !galRecs.length; galPick.clear(); setGalSelecting(false);
   $('#galGrid').innerHTML = galRecs.length ? galRecs.map((r, i) => { const u = URL.createObjectURL(recBlob(r)); galUrls.push(u); return `<button data-gal="${i}"><img src="${u}" alt="Photostrip ${galRecs.length - i}"></button>`; }).join('') : '<div class="gal-empty">no strips yet. go make some memories!</div>';
 };
 /* ---------- save the whole gallery: a ZIP of the pictures, or one PDF with a strip per page (built here, offline) ---------- */
@@ -2884,9 +2893,28 @@ async function asJpeg(rec) { // gallery pictures are JPEG; anything else is conv
   return new Uint8Array(await blob.arrayBuffer());
 }
 let savingAll = false;
+/* choosing several strips: Select, tap the ones you want (or Select all), then save just those */
+const galPick = new Set(); let galSelecting = false;
+function setGalSelecting(on) {
+  galSelecting = on; if (!on) galPick.clear();
+  $('#galGrid').classList.toggle('selecting', on);
+  $$('#galGrid [data-gal]').forEach(b => b.classList.toggle('picked', galPick.has(+b.dataset.gal)));
+  $('#galSelBtn').innerHTML = on ? 'Done' : '<svg class="i"><use href="#i-check"/></svg>Select';
+  $('#galSelAll').hidden = !on;
+  updateGalPick();
+}
+function updateGalPick() {
+  const n = galPick.size, all = galRecs.length;
+  $('#galTotal').textContent = galSelecting ? (n ? `${n} of ${all} selected` : 'tap the strips you want') : `${all} ${all === 1 ? 'strip' : 'strips'} tonight`;
+  $('#galSelAll').textContent = n === all && all ? 'Clear' : 'Select all';
+  const lab = galSelecting ? `Save ${n || ''}`.trim() : 'Save all';
+  $('#saveZip em').textContent = lab + ' · ZIP'; $('#savePdf em').textContent = lab + ' · PDF';
+  if (!savingAll) $('#saveZip').disabled = $('#savePdf').disabled = galSelecting && !n;
+}
 async function saveAll(kind) {
-  if (savingAll) return; const recs = (await DB.all()).slice().reverse(); // oldest first
-  if (!recs.length) { toast('No strips saved yet.'); return; }
+  if (savingAll) return;
+  const recs = (galSelecting ? galRecs.filter((_, i) => galPick.has(i)) : await DB.all()).slice().reverse(); // oldest first
+  if (!recs.length) { toast(galSelecting ? 'Tap the strips you want first.' : 'No strips saved yet.'); return; }
   savingAll = true; const btn = $(kind === 'zip' ? '#saveZip' : '#savePdf'), was = btn.innerHTML; $('#saveZip').disabled = $('#savePdf').disabled = true;
   try {
     const items = [];
@@ -2899,7 +2927,7 @@ async function saveAll(kind) {
     setTimeout(() => URL.revokeObjectURL(url), 60000);
     toast(`${recs.length} ${recs.length === 1 ? 'strip' : 'strips'} saved as ${kind === 'zip' ? 'a ZIP' : 'a PDF'}${isIOS ? ' in Files › Downloads' : ' to your Downloads folder'}.`, 4200);
   } catch (e) { toast("Couldn't pack them all here. Try the other format, or save strips one by one."); }
-  btn.innerHTML = was; $('#saveZip').disabled = $('#savePdf').disabled = false; savingAll = false;
+  btn.innerHTML = was; savingAll = false; updateGalPick();
 }
 let viewing = null, hostUntil = 0;
 function openViewer(v) {
@@ -2918,6 +2946,7 @@ enter.again = () => {
   const tick = () => { $('#againAuto').textContent = `BACK TO THE START IN ${left}s`; if (left-- <= 0) { clearInterval(againTimer); if (screen === 'again') go('welcome'); } };
   tick(); againTimer = setInterval(tick, 1000);
 };
+function stopConfetti() { cancelAnimationFrame(confetti.raf); const cv = $('#fx'); cv.getContext('2d').clearRect(0, 0, cv.width, cv.height); }
 function confetti(n = 160) {
   if (reduceMotion()) return;
   const cv = $('#fx'), c = cv.getContext('2d'), dpr = Math.min(2, devicePixelRatio || 1), W = innerWidth, H = innerHeight;
@@ -3044,6 +3073,7 @@ document.addEventListener('click', async e => {
   if (d.fmt) { settings.format = d.fmt; saveSettings(); prepareShare(); return; }
   if (d.size) { shareSize = d.size; S.format = d.size; prepareShare(); return; }
   if (d.format) { pushUndo(); S.format = d.format; sizeEditor(); return; }
+  if (d.gal != null && galSelecting) { const i = +d.gal; galPick.has(i) ? galPick.delete(i) : galPick.add(i); t.classList.toggle('picked', galPick.has(i)); updateGalPick(); return; }
   if (d.gal != null) { const r = galRecs[+d.gal]; if (r) { const blob = recBlob(r); openViewer({ url: galUrls[+d.gal], blob, name: `Hiba-Turns-26-strip-${+d.gal + 1}.jpg`, id: r.id }); } return; }
   if (d.st) {
     const st = selSticker(); if (!st && d.st !== 'ok') return;
@@ -3067,6 +3097,8 @@ document.addEventListener('click', async e => {
       clearInterval(againTimer); resetDesign(); go('welcome'); break;
     case 'flip': if (shooting) return; Cam.facing = Cam.facing === 'user' ? 'environment' : 'user'; settings.deviceId = ''; Cam.start(); break;
     case 'shoot': onShoot(); break;
+    case 'galSelect': setGalSelecting(!galSelecting); break;
+    case 'galSelAll': if (galPick.size === galRecs.length) galPick.clear(); else galRecs.forEach((_, i) => galPick.add(i)); setGalSelecting(true); break;
     case 'saveZip': saveAll('zip'); break;
     case 'savePdf': saveAll('pdf'); break;
     case 'sidetog': if (shooting) return; setSide($('#booth').classList.contains('sidecol')); Sound.pop(); break;
