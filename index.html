@@ -160,7 +160,17 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.1;stro
 .collage .c3{width:42%;bottom:-2%;left:-2%;transform:rotate(-12deg)}
 .collage .tape{width:110px;height:34px;background:rgba(215,159,166,.75);box-shadow:none}
 .collage .t1{top:0;left:24%;transform:rotate(-14deg)}.collage .t2{top:8%;left:58%;transform:rotate(9deg)}
-@media (max-aspect-ratio:1/1){.w-wrap{grid-template-columns:1fr;text-align:center;gap:10px}.w-cta{align-items:center}.collage{height:44vh;min-height:300px;width:min(560px,100%);margin:0 auto;order:-1}.w-title{font-size:clamp(64px,13vw,120px)}}
+@media (max-aspect-ratio:1/1){
+  .w-wrap{grid-template-columns:1fr;text-align:center;gap:0;padding-top:clamp(56px,7vh,90px)}
+  .w-cta{align-items:center}
+  .collage{height:40vh;min-height:300px;width:min(540px,92%);margin:0 auto clamp(48px,7vh,84px);order:-1}
+  .collage .c3{bottom:4%;left:0}
+  .w-kick{margin-bottom:clamp(18px,2.4vh,28px)}
+  .w-title{font-size:clamp(64px,13vw,120px)}
+  .w-sub{margin-top:clamp(20px,2.6vh,30px)}
+  .w-date{margin-bottom:clamp(28px,4vh,44px)}
+  .w-scribble{right:-4%;bottom:12%}
+}
 </style>
 <section id="welcome" class="screen on" aria-label="Welcome">
   <div class="corner">
@@ -203,6 +213,8 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.1;stro
 .viewport{position:relative;overflow:hidden;border-radius:16px;background:#2E1A1F;width:320px;height:240px}
 .viewport video,.viewport .freeze{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .viewport.mirror video{transform:scaleX(-1)}
+.viewport .starsov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.viewport.heart .starsov{-webkit-mask:var(--heartMask) center/100% 100% no-repeat;mask:var(--heartMask) center/100% 100% no-repeat}
 /* Ace of hearts: the camera itself is heart-shaped so guests can pose inside it */
 .viewport.heart{background:transparent}
 .viewport.heart video,.viewport.heart .freeze{-webkit-mask:var(--heartMask) center/100% 100% no-repeat;mask:var(--heartMask) center/100% 100% no-repeat}
@@ -359,6 +371,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.1;stro
           <div class="vpi pencil" data-pcol="#1E1416" data-ppad="4" data-prad="18"><div class="viewport" id="viewport">
             <video id="video" playsinline muted autoplay></video>
             <canvas class="freeze" id="freeze"></canvas>
+            <canvas class="starsov" id="starsOv" aria-hidden="true" style="display:none"></canvas>
             <svg class="hline" id="hline" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path id="hlineP" fill="none" stroke="#8E2A36" stroke-width="5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/><path id="hlineQ" fill="none" stroke="#F3D6D9" stroke-width="1.6" stroke-dasharray="2 5" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>
             <div class="prompt" id="prompt"></div>
             <div class="count" id="count"></div>
@@ -848,7 +861,23 @@ const FILTERS = [
   { id: 'bordeaux', name: 'Bordeaux', p: { tint: [18, -6, -4], sat: .8, contrast: 1.16, bright: -4, vig: .42 } },
   { id: 'dreamy', name: 'Dreamy', p: { fade: 32, tint: [16, 2, 8], bright: 10, contrast: .86, sat: .9 } },
   { id: 'film', name: 'Film grain', p: { fade: 22, tint: [6, 2, 0], sat: .85, contrast: 1.06, grain: 30, vig: .28 } },
+  { id: 'stars', name: 'Star-struck', p: { sat: 0, contrast: 1.12, bright: 6, grain: 6 }, stars: true },
 ];
+/* Star-struck: black & white photo sprinkled with shiny foil star stickers */
+const FOIL = [['#F6C75A', '#C98A1E'], ['#92D35A', '#4E9A2A'], ['#F0614A', '#B8291C'], ['#5AA8F0', '#2266B8'], ['#F49A45', '#C2611B'], 'holo', 'holo', 'holo'];
+function drawFoilStars(c, w, h, seed) {
+  const R = seeded(seed), m = Math.min(w, h), cols = 5, cw = w / cols, rows = Math.max(3, Math.round(h / cw)), ch = h / rows;
+  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+    if (R() < .12) continue;
+    const r = m * (.04 + R() * .02), x = (i + .15 + R() * .7) * cw, y = (j + .15 + R() * .7) * ch, rot = (R() - .5) * 1.1, f = FOIL[Math.floor(R() * FOIL.length)];
+    let g;
+    if (f === 'holo') { const a = R() * 6.3; g = c.createLinearGradient(Math.cos(a) * r * .7, Math.sin(a) * r * .7, -Math.cos(a) * r * .7, -Math.sin(a) * r * .7); ['#FF8FCB', '#7DB8FF', '#FFF07A', '#9E7BFF', '#6FEACB', '#FF8FCB'].forEach((col, k) => g.addColorStop(k / 5, col)); }
+    else { g = c.createLinearGradient(-r, -r, r * .6, r); g.addColorStop(0, f[0]); g.addColorStop(1, f[1]); } // star5 draws around its own centre
+    c.save(); c.shadowColor = 'rgba(0,0,0,.28)'; c.shadowBlur = r * .25; c.shadowOffsetY = r * .08; c.fillStyle = g; star5(c, x, y, r, rot, .04, R); c.restore();
+    c.save(); c.translate(x, y); c.rotate(rot); c.globalAlpha = .55; c.strokeStyle = '#fff'; c.lineWidth = Math.max(1, r * .07); c.lineCap = 'round';
+    c.beginPath(); c.moveTo(-r * .42, -r * .12); c.lineTo(-r * .1, -r * .62); c.stroke(); c.restore();
+  }
+}
 const FIL = Object.fromEntries(FILTERS.map(f => [f.id, f]));
 function applyFilter(img, p, seed) {
   if (!p || !Object.keys(p).length) return;
@@ -1121,7 +1150,7 @@ function edgeSpotsBD(W, H, n, seed, sidesOnly) { // spots around the edges, clea
 }
 function glossyStars(c, W, H, u, n, seed, size, col1, col2) {
   for (const [x, y, a, b] of edgeSpotsBD(W, H, n, seed)) {
-    const r = u * size * (.7 + a * .6), X = x * W, Y = y * H, g = c.createLinearGradient(X - r, Y - r, X + r, Y + r);
+    const r = u * size * (.7 + a * .6), X = x * W, Y = y * H, g = c.createLinearGradient(-r, -r, r, r);
     g.addColorStop(0, col1); g.addColorStop(1, col2); c.save(); c.shadowColor = 'rgba(0,0,0,.35)'; c.shadowBlur = r * .3; c.shadowOffsetY = r * .12; c.fillStyle = g; star5(c, X, Y, r, (b - .5) * .8, .08, seeded(seed + x * 1e3)); c.restore();
     c.fillStyle = 'rgba(255,255,255,.35)'; c.beginPath(); c.ellipse(X - r * .2, Y - r * .3, r * .18, r * .08, -.6, 0, TAU); c.fill();
   }
@@ -1401,6 +1430,7 @@ function processed(i, w, h) {
   coverDraw(x, ph.canvas, 0, 0, w, h);
   const p = FIL[S.filter].p;
   if (Object.keys(p).length) { const d = x.getImageData(0, 0, w, h); applyFilter(d, p, ph.id * 7919 + 11); x.putImageData(d, 0, 0); }
+  if (FIL[S.filter].stars) drawFoilStars(x, w, h, ph.id * 131 + 7);
   procCache.set(key, c);
   while (procCache.size > 10) procCache.delete(procCache.keys().next().value);
   return c;
@@ -1803,7 +1833,16 @@ function scatterConfetti() {
   }
   $('#wConfetti').innerHTML = h;
 }
-function fitWelcome() { }
+function fitWelcome() { // upright iPad: centre the tilted prints on screen and park the note beside them
+  const col = $('.collage'), sc = $('.collage .w-scribble'); if (!col || !col.offsetWidth) return;
+  col.style.transform = ''; sc.style.left = ''; sc.style.right = '';
+  if (innerWidth > innerHeight) return;
+  const cards = $$('.collage .pc').map(e => e.getBoundingClientRect()), c = col.getBoundingClientRect();
+  const L = Math.min(...cards.map(q => q.left)), R = Math.max(...cards.map(q => q.right));
+  col.style.transform = `translateX(${(innerWidth / 2 - (L + R) / 2).toFixed(1)}px)`;
+  sc.style.right = 'auto'; sc.style.left = (R - c.left + 4).toFixed(1) + 'px';
+}
+addEventListener('resize', () => { if (screen === 'welcome') requestAnimationFrame(fitWelcome); });
 
 /* ---------- photobooth interior: velvet curtains, valance, drapes (pencil-sketched SVG) ---------- */
 const VEL = { base: '#641C25', dark: '#2E0A10', lite: '#9C3B47', trim: '#D79FA6', trim2: '#EBC6CB', ink: '#1E1416', dOp: .42, lOp: .55, hOp: .7, vOp: .35 };
@@ -2023,9 +2062,16 @@ function fitViewport() {
   const wrap = $('#vpWrap'), W = wrap.clientWidth, H = wrap.clientHeight; if (!W || !H) return;
   const pad = 50, w = Math.min(W - pad, (H - pad) * vpAspect), h = w / vpAspect, vp = $('#viewport');
   vp.style.width = Math.max(120, Math.floor(w)) + 'px'; vp.style.height = Math.max(90, Math.floor(h)) + 'px';
-  wrap.classList.toggle('tight', (W - w - pad) / 2 < 150);
+  wrap.classList.toggle('tight', (W - w - pad) / 2 < 150); drawLiveStars();
 }
 new ResizeObserver(fitViewport).observe($('#vpWrap'));
+function drawLiveStars() { // the star stickers shown over the live camera for the Star-struck look
+  const cv = $('#starsOv'), vp = $('#viewport'), on = !!(FIL[S.tone] && FIL[S.tone].stars);
+  cv.style.display = on ? '' : 'none'; if (!on) return;
+  const w = vp.clientWidth, h = vp.clientHeight, d = Math.min(2, devicePixelRatio || 1); if (!w || !h) return;
+  if (cv._k === `${w}x${h}`) return; cv._k = `${w}x${h}`;
+  cv.width = w * d; cv.height = h * d; const x = cv.getContext('2d'); x.scale(d, d); drawFoilStars(x, w, h, 77);
+}
 function setAspectFor(i) { vpAspect = slotAspect(i); $('#viewport').classList.toggle('heart', S.layout === 'ace'); fitViewport(); }
 (() => { // heart mask + outline for the Ace of hearts camera, same shape as the printed card
   const d = 'M' + heartPts({ x: 0, y: 0, w: 100, h: 100 }, 120).map(q => q[0].toFixed(2) + ' ' + q[1].toFixed(2)).join('L') + 'Z';
@@ -2068,7 +2114,7 @@ const WORDS = ['', 'one pose', 'two poses', 'three poses', 'four poses'];
 /* live preview approximations of each look (the saved photo gets the exact pixel version) */
 const LIVE_CSS = {
   none: 'none', classic: 'grayscale(1) sepia(.25) contrast(1.14)', coolbw: 'grayscale(1) sepia(.3) hue-rotate(180deg) saturate(.7) contrast(1.1)',
-  noir: 'grayscale(1) contrast(1.5) brightness(.9)', flash: 'brightness(1.15) contrast(1.22) saturate(.82) sepia(.1)', vintage: 'sepia(.6) contrast(.92) saturate(.8) brightness(1.05)',
+  noir: 'grayscale(1) contrast(1.5) brightness(.9)', stars: 'grayscale(1) contrast(1.12) brightness(1.05)', flash: 'brightness(1.15) contrast(1.22) saturate(.82) sepia(.1)', vintage: 'sepia(.6) contrast(.92) saturate(.8) brightness(1.05)',
   warm: 'sepia(.22) saturate(1.25) brightness(1.04)', dreamy: 'brightness(1.1) contrast(.86) saturate(.92) sepia(.15) hue-rotate(-12deg)', film: 'contrast(1.06) saturate(.85) sepia(.12)', rose: 'sepia(.2) saturate(.88) hue-rotate(-10deg) brightness(1.04) contrast(1.03)', bordeaux: 'sepia(.3) saturate(.85) hue-rotate(-18deg) contrast(1.15) brightness(.95)',
 };
 function renderLooks() {
@@ -2082,8 +2128,8 @@ function refreshLookThumbs() {
   x.drawImage(video, (vw - cw) / 2, (vh - ch) / 2, cw, ch, 0, 0, 120, 90);
   const base = x.getImageData(0, 0, 120, 90);
   $$('#looks canvas').forEach(c => {
-    const p = FIL[c.parentNode.dataset.look].p, d = new ImageData(new Uint8ClampedArray(base.data), 120, 90);
-    applyFilter(d, p, 5); c.getContext('2d').putImageData(d, 0, 0);
+    const f = FIL[c.parentNode.dataset.look], d = new ImageData(new Uint8ClampedArray(base.data), 120, 90);
+    applyFilter(d, f.p, 5); c.getContext('2d').putImageData(d, 0, 0); if (f.stars) drawFoilStars(c.getContext('2d'), 120, 90, 5);
   });
 }
 setInterval(refreshLookThumbs, 2500);
@@ -2096,7 +2142,7 @@ function updateShootUI() {
   else lbl.textContent = 'press to start';
   if (!shooting) $('#boothTitle').textContent = S.retake != null ? `retake photo ${S.retake + 1}` : `${WORDS[n]}, one ${n === 1 ? 'print' : 'strip'}`;
   $('#booth').classList.toggle('busy', shooting); $('#booth').classList.toggle('retake', S.retake != null);
-  $('#viewport').style.setProperty('--live', LIVE_CSS[S.tone] || 'none');
+  $('#viewport').style.setProperty('--live', LIVE_CSS[S.tone] || 'none'); drawLiveStars();
   $$('#looks .look').forEach(b => { const on = b.dataset.look === S.tone; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   if (!shooting) updatePeek(); if (shooting) togglePeek(false);
   $('#flashBtn').textContent = `screen flash: ${settings.flash ? 'on' : 'off'}`; $('#flashBtn').classList.toggle('on', !!settings.flash);
@@ -2321,7 +2367,7 @@ function buildFilterGrid() {
     $('#filterGrid').innerHTML = FILTERS.map(f => `<button class="opt" data-filter="${f.id}"><canvas width="168" height="126"></canvas>${f.name}</button>`).join('');
     $$('#filterGrid canvas').forEach(c => {
       const x = c.getContext('2d'); coverDraw(x, ph.canvas, 0, 0, 168, 126);
-      const p = FIL[c.parentNode.dataset.filter].p; if (Object.keys(p).length) { const d = x.getImageData(0, 0, 168, 126); applyFilter(d, p, 3); x.putImageData(d, 0, 0); }
+      const f = FIL[c.parentNode.dataset.filter], p = f.p; if (Object.keys(p).length) { const d = x.getImageData(0, 0, 168, 126); applyFilter(d, p, 3); x.putImageData(d, 0, 0); } if (f.stars) drawFoilStars(x, 168, 126, 5);
       c.style.width = '100%';
     });
     filterThumbsFor = ph.id;
@@ -2729,7 +2775,7 @@ document.addEventListener('click', async e => {
   addEventListener('resize', () => { if (screen === 'review') drawDelivery(false); });
   refreshWelcome();
   await fontsReady;
-  buildEditorStatic(); welcomeCollage(); pencilAll($('#welcome'));
+  buildEditorStatic(); welcomeCollage(); pencilAll($('#welcome')); requestAnimationFrame(fitWelcome);
   try { const c = mk(180, 180), x = c.getContext('2d'); x.fillStyle = '#4A1D1F'; x.fillRect(0, 0, 180, 180); x.fillStyle = '#EBC6CB'; x.font = '700 112px "Dancing Script", cursive'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('26', 90, 96); $('#touchIcon').href = c.toDataURL('image/png'); } catch (e) { }
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { });
 })();
