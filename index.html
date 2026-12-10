@@ -701,6 +701,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.1;stro
 .gal-save .btn[disabled]{opacity:.55}
 .gal-save .btn em{font-style:normal}
 .gal-save .btn[hidden]{display:none}
+.gal-save .btn.del,#vDelete{color:#9B1C1C}
 #galGrid button{position:relative}
 #galGrid.selecting button img{transition:transform .15s,opacity .15s}
 #galGrid.selecting button:not(.picked) img{opacity:.6}
@@ -716,7 +717,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.1;stro
   </div>
   <div class="gal-main">
     <p class="gal-priv">THESE LIVE ONLY ON THIS DEVICE · NOTHING IS UPLOADED</p>
-    <div class="gal-save" id="galSave" hidden><span id="galTotal"></span><button class="btn light" data-act="galSelect" id="galSelBtn"><svg class="i"><use href="#i-check"/></svg>Select</button><button class="btn light" data-act="galSelAll" id="galSelAll" hidden>Select all</button><button class="btn light" data-act="saveZip" id="saveZip"><svg class="i"><use href="#i-down"/></svg><em>Save all · ZIP</em></button><button class="btn" data-act="savePdf" id="savePdf"><svg class="i"><use href="#i-down"/></svg><em>Save all · PDF</em></button></div>
+    <div class="gal-save" id="galSave" hidden><span id="galTotal"></span><button class="btn light" data-act="galSelect" id="galSelBtn"><svg class="i"><use href="#i-check"/></svg>Select</button><button class="btn light" data-act="galSelAll" id="galSelAll" hidden>Select all</button><button class="btn light" data-act="saveZip" id="saveZip"><svg class="i"><use href="#i-down"/></svg><em>Save all · ZIP</em></button><button class="btn" data-act="savePdf" id="savePdf"><svg class="i"><use href="#i-down"/></svg><em>Save all · PDF</em></button><button class="btn light del" data-act="galDelete" id="galDel" hidden><svg class="i"><use href="#i-trash"/></svg><em>Delete</em></button></div>
     <div class="gal-grid" id="galGrid"></div>
   </div>
 </section>
@@ -758,6 +759,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.1;stro
   <div class="row">
     <button class="btn rust" data-act="vShare" id="vShare"><svg class="i"><use href="#i-share"/></svg>Share</button>
     <button class="btn light" data-act="vDownload"><svg class="i"><use href="#i-down"/></svg>Download</button>
+    <button class="btn light" data-act="vDelete" id="vDelete" hidden><svg class="i"><use href="#i-trash"/></svg>Delete</button>
     <button class="btn light" data-act="vClose"><svg class="i"><use href="#i-x"/></svg>Close</button>
   </div>
 </div>
@@ -2972,7 +2974,7 @@ function setGalSelecting(on) {
   $('#galGrid').classList.toggle('selecting', on);
   $$('#galGrid [data-gal]').forEach(b => b.classList.toggle('picked', galPick.has(+b.dataset.gal)));
   $('#galSelBtn').innerHTML = on ? 'Done' : '<svg class="i"><use href="#i-check"/></svg>Select';
-  $('#galSelAll').hidden = !on;
+  $('#galSelAll').hidden = !on; $('#galDel').hidden = !on;
   updateGalPick();
 }
 function updateGalPick() {
@@ -2981,7 +2983,8 @@ function updateGalPick() {
   $('#galSelAll').textContent = n === all && all ? 'Clear' : 'Select all';
   const lab = galSelecting ? `Save ${n || ''}`.trim() : 'Save all';
   $('#saveZip em').textContent = lab + ' · ZIP'; $('#savePdf em').textContent = lab + ' · PDF';
-  if (!savingAll) $('#saveZip').disabled = $('#savePdf').disabled = galSelecting && !n;
+  if (!savingAll) $('#saveZip').disabled = $('#savePdf').disabled = $('#galDel').disabled = galSelecting && !n;
+  $('#galDel em').textContent = n ? `Delete ${n}` : 'Delete';
 }
 async function saveAll(kind) {
   if (savingAll) return;
@@ -3007,6 +3010,7 @@ function openViewer(v) {
   try { v.file = v.file || new File([v.blob], v.name, { type: v.blob.type }); } catch (e) { }
   $('#vShare').style.display = canShareFile(v.file) ? '' : 'none';
   $('#viewTip').style.display = isIOS ? '' : 'none';
+  $('#vDelete').hidden = v.id == null; // only strips from the gallery can be deleted
   $('#viewer').classList.add('on');
 }
 
@@ -3192,6 +3196,10 @@ document.addEventListener('click', async e => {
     case 'viewFull': if (prep.url) openViewer({ url: prep.url, blob: prep.blob, file: prep.file, name: prep.name }); break;
     case 'finish': finishSession(true); break;
     case 'vClose': $('#viewer').classList.remove('on'); break;
+    case 'vDelete': if (viewing && viewing.id != null && await ask('Delete this strip?', 'It will be removed from the party gallery on this device. This can’t be undone.', 'Delete')) { await DB.del(viewing.id); $('#viewer').classList.remove('on'); toast('Strip deleted'); enter.gallery(); refreshWelcome(); } break;
+    case 'galDelete': { const ids = galRecs.filter((_, i) => galPick.has(i)).map(r => r.id); if (!ids.length) break;
+      if (await ask(`Delete ${ids.length} ${ids.length === 1 ? 'strip' : 'strips'}?`, 'They will be removed from the party gallery on this device. This can’t be undone.', 'Delete')) { for (const id of ids) await DB.del(id); toast(`${ids.length} ${ids.length === 1 ? 'strip' : 'strips'} deleted`); await enter.gallery(); refreshWelcome(); }
+      break; }
     case 'vShare': if (viewing) shareFile(viewing.file); break;
     case 'vDownload': if (viewing) downloadURL(viewing.url, viewing.name); break;
     case 'idleStay': hideIdle(); break;
